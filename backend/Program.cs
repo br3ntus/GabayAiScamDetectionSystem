@@ -1,4 +1,4 @@
-// ASP.NET Core minimal API backend for Gabay with secure JWT enforcement (min 32 chars), rate limiting, validation, and full CRUD (PUT & DELETE soft-delete) for ScamNumber, ScamPattern, OfficialContact, and GuideStep.
+// ASP.NET Core minimal API backend for Gabay with secure JWT enforcement (min 32 chars), rate limiting, validation, and full CRUD (GET, POST, PUT, DELETE soft-delete) for ScamNumber, ScamPattern, OfficialContact, and GuideStep.
 using BCrypt.Net;
 using Microsoft.Data.SqlClient;
 using Dapper;
@@ -14,7 +14,6 @@ builder.Services.AddEndpointsApiExplorer();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Server=localhost\\SQLEXPRESS;Database=GabayDB;Trusted_Connection=True;TrustServerCertificate=True;";
 
-// JWT secret check: exit with error if missing or shorter than 32 characters
 var jwtSecret = Environment.GetEnvironmentVariable("GABAY_JWT_SECRET");
 if (string.IsNullOrEmpty(jwtSecret) || jwtSecret.Length < 32)
 {
@@ -197,7 +196,13 @@ app.MapGet("/api/admin/recent-checks", async (HttpContext context) => {
     return Results.Ok(checks);
 });
 
-// Admin Scam Numbers CRUD
+// Admin GET and CRUD for Scam Numbers
+app.MapGet("/api/admin/scam-numbers", async (HttpContext context) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    var rows = await connection.QueryAsync("SELECT ScamNumberId, PhoneNumber, Note, IsActive FROM ScamNumber");
+    return Results.Ok(rows);
+});
 app.MapPost("/api/admin/scam-numbers", async (HttpContext context, ScamNumberRequest req) => {
     if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
     using var connection = new SqlConnection(connectionString);
@@ -217,7 +222,13 @@ app.MapDelete("/api/admin/scam-numbers/{id}", async (HttpContext context, int id
     return Results.Ok(new { success = true });
 });
 
-// Admin Scam Patterns CRUD (FR-11)
+// Admin GET and CRUD for Scam Patterns
+app.MapGet("/api/admin/scam-patterns", async (HttpContext context) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    var rows = await connection.QueryAsync("SELECT PatternId, ScamTypeId, PatternType, PatternText, Severity, ReasonFil, IsActive FROM ScamPattern");
+    return Results.Ok(rows);
+});
 app.MapPost("/api/admin/scam-patterns", async (HttpContext context, ScamPatternRequest req) => {
     if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
     using var connection = new SqlConnection(connectionString);
@@ -237,7 +248,13 @@ app.MapDelete("/api/admin/scam-patterns/{id}", async (HttpContext context, int i
     return Results.Ok(new { success = true });
 });
 
-// Admin Official Contacts CRUD (FR-11)
+// Admin GET and CRUD for Official Contacts
+app.MapGet("/api/admin/official-contacts", async (HttpContext context) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    var rows = await connection.QueryAsync("SELECT ContactId, Name, Category, PhoneNumber, SourceUrl, VerifiedOn, IsActive FROM OfficialContact");
+    return Results.Ok(rows);
+});
 app.MapPost("/api/admin/official-contacts", async (HttpContext context, OfficialContactRequest req) => {
     if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
     using var connection = new SqlConnection(connectionString);
@@ -257,7 +274,13 @@ app.MapDelete("/api/admin/official-contacts/{id}", async (HttpContext context, i
     return Results.Ok(new { success = true });
 });
 
-// Admin Guide Steps CRUD (FR-11)
+// Admin GET and CRUD for Guide Steps
+app.MapGet("/api/admin/guide-steps", async (HttpContext context) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    var rows = await connection.QueryAsync("SELECT StepId, GuideId, StepNo, Instruction FROM GuideStep");
+    return Results.Ok(rows);
+});
 app.MapPost("/api/admin/guide-steps", async (HttpContext context, GuideStepRequest req) => {
     if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
     using var connection = new SqlConnection(connectionString);

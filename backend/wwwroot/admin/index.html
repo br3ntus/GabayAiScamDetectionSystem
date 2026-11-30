@@ -1,4 +1,4 @@
-<!-- Admin Dashboard Web Interface for Gabay with secure authentication, XSS prevention via textContent, and CRUD for scam numbers, patterns, official contacts, and guide steps (FR-11). -->
+<!-- Admin Dashboard Web Interface for Gabay with secure authentication, XSS prevention via textContent, and full CRUD tables for scam numbers, patterns, official contacts, and guide steps (FR-11). -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,18 +6,20 @@
     <title>Gabay Admin Dashboard</title>
     <style>
         body { font-family: Arial, sans-serif; background-color: #F4F7FF; color: #101B3B; margin: 0; padding: 20px; }
-        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 8px; border: 1px solid #C9D3EE; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 8px; border: 1px solid #C9D3EE; }
         h1, h2 { color: #0A6CFF; }
         .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
         .stat-card { background: #F4F7FF; border: 1px solid #C9D3EE; padding: 20px; border-radius: 6px; text-align: center; }
         .stat-card h3 { margin: 0; font-size: 28px; color: #0A6CFF; }
         .stat-card p { margin: 5px 0 0; font-size: 14px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #C9D3EE; padding: 12px; text-align: left; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 20px; }
+        th, td { border: 1px solid #C9D3EE; padding: 10px; text-align: left; font-size: 14px; }
         th { background-color: #0A6CFF; color: white; }
-        input, select, button { padding: 12px; font-size: 16px; margin: 5px 0; border: 1px solid #C9D3EE; border-radius: 4px; box-sizing: border-box; }
+        input, select, button { padding: 10px; font-size: 14px; margin: 5px 0; border: 1px solid #C9D3EE; border-radius: 4px; box-sizing: border-box; }
         button { background-color: #0A6CFF; color: white; cursor: pointer; border: none; font-weight: bold; }
         button:hover { background-color: #0550cc; }
+        .btn-danger { background-color: #FF2E93; }
+        .btn-danger:hover { background-color: #d01d73; }
         .login-box { max-width: 400px; margin: 100px auto; background: white; padding: 40px; border-radius: 8px; border: 1px solid #C9D3EE; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
@@ -68,48 +70,76 @@
             </div>
         </div>
 
-        <h2>Magdagdag ng Scam Number</h2>
+        <h2>Pamamahala ng mga Scam Number</h2>
         <div class="section-box">
-            <input type="text" id="newPhone" placeholder="Numero (Hal. 09171234567)" style="width: 30%;">
-            <input type="text" id="newNote" placeholder="Notes / Pinagmulan" style="width: 50%;">
+            <input type="text" id="newPhone" placeholder="Numero (Hal. 09171234567)" style="width: 25%;">
+            <input type="text" id="newNote" placeholder="Notes / Pinagmulan" style="width: 45%;">
             <button onclick="addScamNumber()">Idagdag Number</button>
+
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Numero</th><th>Note</th><th>Active</th><th>Aksyon</th></tr>
+                </thead>
+                <tbody id="scamNumbersTableBody"></tbody>
+            </table>
         </div>
 
-        <h2>Magdagdag ng Scam Pattern (FR-11)</h2>
+        <h2>Pamamahala ng Scam Patterns (FR-11)</h2>
         <div class="section-box">
             <select id="patternType">
                 <option value="keyword">keyword</option>
                 <option value="domain">domain</option>
                 <option value="regex">regex</option>
             </select>
-            <input type="text" id="patternText" placeholder="Pattern text" style="width: 30%;">
-            <input type="number" id="patternSeverity" placeholder="Severity (1-3)" value="2" style="width: 15%;">
-            <input type="text" id="patternReason" placeholder="Reason (Filipino)" style="width: 30%;">
+            <input type="text" id="patternText" placeholder="Pattern text" style="width: 25%;">
+            <input type="number" id="patternSeverity" placeholder="Severity (1-3)" value="2" style="width: 12%;">
+            <input type="text" id="patternReason" placeholder="Reason (Filipino)" style="width: 25%;">
             <button onclick="addScamPattern()">Idagdag Pattern</button>
+
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Type</th><th>Text</th><th>Severity</th><th>Reason</th><th>Active</th><th>Aksyon</th></tr>
+                </thead>
+                <tbody id="scamPatternsTableBody"></tbody>
+            </table>
         </div>
 
-        <h2>Magdagdag ng Official Contact (FR-11)</h2>
+        <h2>Pamamahala ng Official Contacts (FR-11)</h2>
         <div class="section-box">
-            <input type="text" id="contactName" placeholder="Pangalan (Hal. BDO)" style="width: 25%;">
+            <input type="text" id="contactName" placeholder="Pangalan (Hal. BDO)" style="width: 20%;">
             <select id="contactCategory">
                 <option value="Bank">Bank</option>
                 <option value="EWallet">EWallet</option>
                 <option value="Agency">Agency</option>
             </select>
-            <input type="text" id="contactPhone" placeholder="Numero" style="width: 25%;">
+            <input type="text" id="contactPhone" placeholder="Numero" style="width: 20%;">
             <input type="text" id="contactUrl" placeholder="Source URL" style="width: 25%;">
             <button onclick="addOfficialContact()">Idagdag Contact</button>
+
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Category</th><th>Phone</th><th>Source URL</th><th>Active</th><th>Aksyon</th></tr>
+                </thead>
+                <tbody id="officialContactsTableBody"></tbody>
+            </table>
         </div>
 
-        <h2>Magdagdag ng Guide Step (FR-11)</h2>
+        <h2>Pamamahala ng Guide Steps (FR-11)</h2>
         <div class="section-box">
             <select id="guideId">
                 <option value="1">Report Guide (1)</option>
                 <option value="2">Block Guide (2)</option>
             </select>
-            <input type="number" id="stepNo" placeholder="Step No" value="1" style="width: 15%;">
-            <input type="text" id="stepInstruction" placeholder="Instruction (Filipino)" style="width: 50%;">
+            <input type="number" id="stepNo" placeholder="Step No" value="1" style="width: 12%;">
+            <input type="text" id="stepInstruction" placeholder="Instruction (Filipino)" style="width: 45%;">
             <button onclick="addGuideStep()">Idagdag Step</button>
+
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Guide ID</th><th>Step No</th><th>Instruction</th><th>Aksyon</th></tr>
+                </thead>
+                <tbody id="guideStepsTableBody"></tbody>
+            </table>
         </div>
 
         <h2>Kamakailang mga Check (Walang Nakaimbak na Mensahe)</h2>
@@ -150,10 +180,10 @@
                     authToken = data.token;
                     showDashboard();
                 } else {
-                    document.getElementById("loginError").innerText = "Mali ang username, password, o masyadong maraming tangka.";
+                    document.getElementById("loginError").textContent = "Mali ang username, password, o masyadong maraming tangka.";
                 }
             } catch (err) {
-                document.getElementById("loginError").innerText = "May error sa koneksyon.";
+                document.getElementById("loginError").textContent = "May error sa koneksyon.";
             }
         }
 
@@ -181,6 +211,11 @@
                     document.getElementById("numbersToday").textContent = stats.numbersToday || 0;
                 }
 
+                loadScamNumbers();
+                loadScamPatterns();
+                loadOfficialContacts();
+                loadGuideSteps();
+
                 const checksRes = await fetch("/api/admin/recent-checks", {
                     headers: { "Authorization": "Bearer " + authToken }
                 });
@@ -190,29 +225,66 @@
                     tbody.innerHTML = "";
                     checks.forEach(c => {
                         const tr = document.createElement("tr");
-
-                        const tdTime = document.createElement("td");
-                        tdTime.textContent = c.checkedAt;
-
-                        const tdType = document.createElement("td");
-                        tdType.textContent = c.checkType;
-
-                        const tdResult = document.createElement("td");
-                        tdResult.textContent = c.result;
-
-                        const tdLayer = document.createElement("td");
-                        tdLayer.textContent = c.layer;
-
-                        tr.appendChild(tdTime);
-                        tr.appendChild(tdType);
-                        tr.appendChild(tdResult);
-                        tr.appendChild(tdLayer);
+                        const tdTime = document.createElement("td"); tdTime.textContent = c.checkedAt;
+                        const tdType = document.createElement("td"); tdType.textContent = c.checkType;
+                        const tdResult = document.createElement("td"); tdResult.textContent = c.result;
+                        const tdLayer = document.createElement("td"); tdLayer.textContent = c.layer;
+                        tr.append(tdTime, tdType, tdResult, tdLayer);
                         tbody.appendChild(tr);
                     });
                 }
             } catch (e) {
                 console.error("Failed to load dashboard data", e);
             }
+        }
+
+        // --- Scam Numbers ---
+        async function loadScamNumbers() {
+            const res = await fetch("/api/admin/scam-numbers", { headers: { "Authorization": "Bearer " + authToken } });
+            if (!res.ok) return;
+            const rows = await res.json();
+            const tbody = document.getElementById("scamNumbersTableBody");
+            tbody.innerHTML = "";
+            rows.forEach(r => {
+                const tr = document.createElement("tr");
+                const tdId = document.createElement("td"); tdId.textContent = r.scamNumberId;
+                const tdPhone = document.createElement("td"); tdPhone.textContent = r.phoneNumber;
+                const tdNote = document.createElement("td"); tdNote.textContent = r.note || "";
+                const tdActive = document.createElement("td"); tdActive.textContent = r.isActive ? "Yes" : "No";
+                const tdAction = document.createElement("td");
+
+                const btnEdit = document.createElement("button");
+                btnEdit.textContent = "I-edit";
+                btnEdit.onclick = async () => {
+                    const newPhone = prompt("Bagong numero:", r.phoneNumber);
+                    const newNote = prompt("Bagong note:", r.note || "");
+                    if (newPhone) {
+                        await fetch(`/api/admin/scam-numbers/${r.scamNumberId}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
+                            body: JSON.stringify({ phoneNumber: newPhone, note: newNote })
+                        });
+                        loadScamNumbers();
+                    }
+                };
+
+                const btnDel = document.createElement("button");
+                btnDel.textContent = "Deactivate";
+                btnDel.className = "btn-danger";
+                btnDel.onclick = async () => {
+                    if (confirm("I-deactivate ang numerong ito?")) {
+                        await fetch(`/api/admin/scam-numbers/${r.scamNumberId}`, {
+                            method: "DELETE",
+                            headers: { "Authorization": "Bearer " + authToken }
+                        });
+                        loadScamNumbers();
+                    }
+                };
+
+                tdAction.append(btnEdit, btnDel);
+                tr.append(tdId, tdPhone, tdNote, tdActive, tdAction);
+                tbody.appendChild(tr);
+            });
         }
 
         async function addScamNumber() {
@@ -222,20 +294,67 @@
 
             const res = await fetch("/api/admin/scam-numbers", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + authToken
-                },
+                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
                 body: JSON.stringify({ phoneNumber: phone, note: note })
             });
             if (res.ok) {
-                alert("Tagumpay na naidagdag ang scam number!");
                 document.getElementById("newPhone").value = "";
                 document.getElementById("newNote").value = "";
-                loadDashboardData();
+                loadScamNumbers();
             } else {
                 alert("Nabigo sa pagdagdag.");
             }
+        }
+
+        // --- Scam Patterns ---
+        async function loadScamPatterns() {
+            const res = await fetch("/api/admin/scam-patterns", { headers: { "Authorization": "Bearer " + authToken } });
+            if (!res.ok) return;
+            const rows = await res.json();
+            const tbody = document.getElementById("scamPatternsTableBody");
+            tbody.innerHTML = "";
+            rows.forEach(r => {
+                const tr = document.createElement("tr");
+                const tdId = document.createElement("td"); tdId.textContent = r.patternId;
+                const tdType = document.createElement("td"); tdType.textContent = r.patternType;
+                const tdText = document.createElement("td"); tdText.textContent = r.patternText;
+                const tdSev = document.createElement("td"); tdSev.textContent = r.severity;
+                const tdReason = document.createElement("td"); tdReason.textContent = r.reasonFil || "";
+                const tdActive = document.createElement("td"); tdActive.textContent = r.isActive ? "Yes" : "No";
+                const tdAction = document.createElement("td");
+
+                const btnEdit = document.createElement("button");
+                btnEdit.textContent = "I-edit";
+                btnEdit.onclick = async () => {
+                    const txt = prompt("Pattern text:", r.patternText);
+                    const reason = prompt("Reason (Filipino):", r.reasonFil || "");
+                    if (txt) {
+                        await fetch(`/api/admin/scam-patterns/${r.patternId}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
+                            body: JSON.stringify({ scamTypeId: r.scamTypeId, patternType: r.patternType, patternText: txt, severity: r.severity, reasonFil: reason })
+                        });
+                        loadScamPatterns();
+                    }
+                };
+
+                const btnDel = document.createElement("button");
+                btnDel.textContent = "Deactivate";
+                btnDel.className = "btn-danger";
+                btnDel.onclick = async () => {
+                    if (confirm("I-deactivate ang pattern na ito?")) {
+                        await fetch(`/api/admin/scam-patterns/${r.patternId}`, {
+                            method: "DELETE",
+                            headers: { "Authorization": "Bearer " + authToken }
+                        });
+                        loadScamPatterns();
+                    }
+                };
+
+                tdAction.append(btnEdit, btnDel);
+                tr.append(tdId, tdType, tdText, tdSev, tdReason, tdActive, tdAction);
+                tbody.appendChild(tr);
+            });
         }
 
         async function addScamPattern() {
@@ -247,19 +366,67 @@
 
             const res = await fetch("/api/admin/scam-patterns", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + authToken
-                },
+                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
                 body: JSON.stringify({ patternType, patternText, severity, reasonFil })
             });
             if (res.ok) {
-                alert("Tagumpay na naidagdag ang scam pattern!");
                 document.getElementById("patternText").value = "";
                 document.getElementById("patternReason").value = "";
+                loadScamPatterns();
             } else {
                 alert("Nabigo sa pagdagdag.");
             }
+        }
+
+        // --- Official Contacts ---
+        async function loadOfficialContacts() {
+            const res = await fetch("/api/admin/official-contacts", { headers: { "Authorization": "Bearer " + authToken } });
+            if (!res.ok) return;
+            const rows = await res.json();
+            const tbody = document.getElementById("officialContactsTableBody");
+            tbody.innerHTML = "";
+            rows.forEach(r => {
+                const tr = document.createElement("tr");
+                const tdId = document.createElement("td"); tdId.textContent = r.contactId;
+                const tdName = document.createElement("td"); tdName.textContent = r.name;
+                const tdCat = document.createElement("td"); tdCat.textContent = r.category;
+                const tdPhone = document.createElement("td"); tdPhone.textContent = r.phoneNumber;
+                const tdUrl = document.createElement("td"); tdUrl.textContent = r.sourceUrl;
+                const tdActive = document.createElement("td"); tdActive.textContent = r.isActive ? "Yes" : "No";
+                const tdAction = document.createElement("td");
+
+                const btnEdit = document.createElement("button");
+                btnEdit.textContent = "I-edit";
+                btnEdit.onclick = async () => {
+                    const name = prompt("Pangalan:", r.name);
+                    const phone = prompt("Numero:", r.phoneNumber);
+                    if (name && phone) {
+                        await fetch(`/api/admin/official-contacts/${r.contactId}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
+                            body: JSON.stringify({ name, category: r.category, phoneNumber: phone, sourceUrl: r.sourceUrl })
+                        });
+                        loadOfficialContacts();
+                    }
+                };
+
+                const btnDel = document.createElement("button");
+                btnDel.textContent = "Deactivate";
+                btnDel.className = "btn-danger";
+                btnDel.onclick = async () => {
+                    if (confirm("I-deactivate ang contact na ito?")) {
+                        await fetch(`/api/admin/official-contacts/${r.contactId}`, {
+                            method: "DELETE",
+                            headers: { "Authorization": "Bearer " + authToken }
+                        });
+                        loadOfficialContacts();
+                    }
+                };
+
+                tdAction.append(btnEdit, btnDel);
+                tr.append(tdId, tdName, tdCat, tdPhone, tdUrl, tdActive, tdAction);
+                tbody.appendChild(tr);
+            });
         }
 
         async function addOfficialContact() {
@@ -271,20 +438,65 @@
 
             const res = await fetch("/api/admin/official-contacts", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + authToken
-                },
+                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
                 body: JSON.stringify({ name, category, phoneNumber, sourceUrl })
             });
             if (res.ok) {
-                alert("Tagumpay na naidagdag ang official contact!");
                 document.getElementById("contactName").value = "";
                 document.getElementById("contactPhone").value = "";
                 document.getElementById("contactUrl").value = "";
+                loadOfficialContacts();
             } else {
                 alert("Nabigo sa pagdagdag.");
             }
+        }
+
+        // --- Guide Steps ---
+        async function loadGuideSteps() {
+            const res = await fetch("/api/admin/guide-steps", { headers: { "Authorization": "Bearer " + authToken } });
+            if (!res.ok) return;
+            const rows = await res.json();
+            const tbody = document.getElementById("guideStepsTableBody");
+            tbody.innerHTML = "";
+            rows.forEach(r => {
+                const tr = document.createElement("tr");
+                const tdId = document.createElement("td"); tdId.textContent = r.stepId;
+                const tdGId = document.createElement("td"); tdGId.textContent = r.guideId;
+                const tdStep = document.createElement("td"); tdStep.textContent = r.stepNo;
+                const tdInst = document.createElement("td"); tdInst.textContent = r.instruction;
+                const tdAction = document.createElement("td");
+
+                const btnEdit = document.createElement("button");
+                btnEdit.textContent = "I-edit";
+                btnEdit.onclick = async () => {
+                    const inst = prompt("Instruction:", r.instruction);
+                    if (inst) {
+                        await fetch(`/api/admin/guide-steps/${r.stepId}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
+                            body: JSON.stringify({ guideId: r.guideId, stepNo: r.stepNo, instruction: inst })
+                        });
+                        loadGuideSteps();
+                    }
+                };
+
+                const btnDel = document.createElement("button");
+                btnDel.textContent = "Delete";
+                btnDel.className = "btn-danger";
+                btnDel.onclick = async () => {
+                    if (confirm("Tanggalin ang step na ito?")) {
+                        await fetch(`/api/admin/guide-steps/${r.stepId}`, {
+                            method: "DELETE",
+                            headers: { "Authorization": "Bearer " + authToken }
+                        });
+                        loadGuideSteps();
+                    }
+                };
+
+                tdAction.append(btnEdit, btnDel);
+                tr.append(tdId, tdGId, tdStep, tdInst, tdAction);
+                tbody.appendChild(tr);
+            });
         }
 
         async function addGuideStep() {
@@ -295,15 +507,12 @@
 
             const res = await fetch("/api/admin/guide-steps", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + authToken
-                },
+                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
                 body: JSON.stringify({ guideId, stepNo, instruction })
             });
             if (res.ok) {
-                alert("Tagumpay na naidagdag ang guide step!");
                 document.getElementById("stepInstruction").value = "";
+                loadGuideSteps();
             } else {
                 alert("Nabigo sa pagdagdag.");
             }
