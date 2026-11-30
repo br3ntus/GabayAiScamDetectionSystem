@@ -1,4 +1,4 @@
-// Screen for requesting call screening role and notification permission (FR-08, FR-19).
+// Screen for requesting call screening role and notification permission with GabayScaffold (FR-08, FR-19).
 package com.pupbn.gabay.ui.screens
 
 import android.app.role.RoleManager
@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pupbn.gabay.ui.components.GabayScaffold
 
 @Composable
 fun CallAlertSetupScreen(
@@ -50,26 +51,15 @@ fun CallAlertSetupScreen(
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
+    GabayScaffold(title = "Setting ng Tawag at Alerto", onBack = onBack) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(paddingValues)
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Button(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-                Text("Balik", fontSize = 18.sp)
-            }
-
-            Text(
-                text = "Setting ng Tawag at Alerto",
-                style = MaterialTheme.typography.titleLarge
-            )
-
             Text(
                 text = "Payagan ang Gabay na suriin ang mga papasok na tawag para sa mga scam number. Ang natitirang bahagi ng app ay gagana kahit tanggihan mo ito.",
                 style = MaterialTheme.typography.bodyLarge

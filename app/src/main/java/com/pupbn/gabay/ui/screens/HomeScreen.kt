@@ -1,4 +1,4 @@
-// Home screen of Gabay featuring five main action buttons (Check message/link, Check number, Official numbers, Report guide, Block guide) and call alert setup.
+// Home screen of Gabay matching wireframe wording and layout (Home.png, FR-12).
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.layout.*
@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pupbn.gabay.ui.components.GabayScaffold
 
 @Composable
 fun HomeScreen(
@@ -20,27 +21,22 @@ fun HomeScreen(
     onNavigateToOfficialNumbers: () -> Unit,
     onNavigateToReportGuide: () -> Unit,
     onNavigateToBlockGuide: () -> Unit,
-    onNavigateToCallAlertSetup: () -> Unit,
-    onBack: () -> Unit = {}
+    onNavigateToCallAlertSetup: () -> Unit
 ) {
     val scrollState = rememberScrollState()
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
+    GabayScaffold(title = "Gabay - PANG-ALAGA SA SCAM") { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(paddingValues)
                 .verticalScroll(scrollState)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
             Text(
-                text = "Gabay - PANG-ALAGA SA SCAM",
+                text = "Magandang araw!",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
@@ -55,39 +51,33 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 1. Check message or link
             GabayHomeButton(
-                text = "Suriin ang Mensahe o Link",
+                text = "I-check ang Mensahe o Link",
                 onClick = onNavigateToCheckMessage
             )
 
-            // 2. Check number
             GabayHomeButton(
-                text = "Suriin ang Numero ng Telepono",
+                text = "I-check ang Numero",
                 onClick = onNavigateToCheckNumber
             )
 
-            // 3. Official numbers
             GabayHomeButton(
                 text = "Mga Opisyal na Numero",
                 onClick = onNavigateToOfficialNumbers
             )
 
-            // 4. Report guide
             GabayHomeButton(
-                text = "Gabay sa Pag-report ng Scam",
+                text = "Paano Mag-report ng Scam",
                 onClick = onNavigateToReportGuide
             )
 
-            // 5. Block guide
             GabayHomeButton(
-                text = "Gabay sa Pag-block ng Numero",
+                text = "Paano Mag-block ng Numero",
                 onClick = onNavigateToBlockGuide
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Call alert setup
             OutlinedButton(
                 onClick = onNavigateToCallAlertSetup,
                 modifier = Modifier

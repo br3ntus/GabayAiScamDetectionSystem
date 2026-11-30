@@ -1,118 +1,88 @@
-// Screen showing step-by-step guides for reporting and blocking scams with offline support (FR-13, FR-15, NFR-07).
+// Guide screen with Mag-report and Mag-block tabs and all steps visible as numbered cards matching Report and Block Guide.png (FR-13, FR-15, NFR-07).
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pupbn.gabay.data.local.GabayDatabase
 import com.pupbn.gabay.data.local.dao.GuideStepInfo
+import com.pupbn.gabay.ui.components.GabayScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
 fun GuideScreen(
-    guideType: String, // Report, Block
-    guideTitle: String,
+    initialGuideType: String = "Report", // Report or Block
+    guideTitle: String = "Gabay sa Pag-report at Pag-block",
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val dao = remember { GabayDatabase.getDatabase(context).scamDao() }
+    var selectedTab by remember { mutableStateOf(if (initialGuideType == "Block") 1 else 0) }
     var steps by remember { mutableStateOf<List<GuideStepInfo>>(emptyList()) }
-    var currentStepIndex by remember { mutableStateOf(0) }
 
-    LaunchedEffect(guideType) {
+    val guideTypeStr = if (selectedTab == 0) "Report" else "Block"
+
+    LaunchedEffect(selectedTab) {
         steps = withContext(Dispatchers.IO) {
-            dao.getGuideSteps(guideType)
+            dao.getGuideSteps(guideTypeStr)
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
+    GabayScaffold(title = guideTitle, onBack = onBack) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(paddingValues)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Button(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-                Text("Balik", fontSize = 18.sp)
+            TabRow(selectedTabIndex = selectedTab) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text("Mag-report", fontSize = 18.sp) }
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text("Mag-block", fontSize = 18.sp) }
+                )
             }
 
-            Text(
-                text = guideTitle,
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            if (steps.isNotEmpty()) {
-                val step = steps[currentStepIndex]
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(steps) { step ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = "Hakbang ${step.stepNo} ng ${steps.size}",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = step.instruction,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontSize = 22.sp
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    if (currentStepIndex > 0) {
-                        OutlinedButton(
-                            onClick = { currentStepIndex-- },
+                        Column(
                             modifier = Modifier
-                                .weight(1f)
-                                .height(56.dp)
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Nakaraan", fontSize = 18.sp)
+                            Text(
+                                text = "Hakbang ${step.stepNo}",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 20.sp
+                            )
+                            Text(
+                                text = step.instruction,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontSize = 20.sp
+                            )
                         }
                     }
-
-                    if (currentStepIndex < steps.size - 1) {
-                        Button(
-                            onClick = { currentStepIndex++ },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(56.dp)
-                        ) {
-                            Text("Susunod", fontSize = 18.sp)
-                        }
-                    }
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Walang gabay na nahanap.", style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }

@@ -115,14 +115,14 @@ class MainActivity : ComponentActivity() {
                         }
                         composable("report_guide") {
                             GuideScreen(
-                                guideType = "Report",
+                                initialGuideType = "Report",
                                 guideTitle = "Gabay sa Pag-report ng Scam",
                                 onBack = { navController.popBackStack() }
                             )
                         }
                         composable("block_guide") {
                             GuideScreen(
-                                guideType = "Block",
+                                initialGuideType = "Block",
                                 guideTitle = "Gabay sa Pag-block ng Numero",
                                 onBack = { navController.popBackStack() }
                             )

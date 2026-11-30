@@ -1,26 +1,10 @@
-// Implements the Gabay theme with custom high-contrast color scheme and typography.
+// Implements the Gabay theme, forcing light color scheme always and ignoring system dark mode.
 package com.pupbn.gabay.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-    primary = GabayPrimaryBlue,
-    secondary = GabaySupportYellow,
-    tertiary = GabayAlertPink,
-    background = GabayTextNavy,
-    surface = GabayTextNavy,
-    onPrimary = Color.White,
-    onSecondary = GabayTextNavy,
-    onBackground = Color.White,
-    onSurface = Color.White
-)
 
 private val LightColorScheme = lightColorScheme(
     primary = GabayPrimaryBlue,
@@ -36,21 +20,12 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun GabayTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Default false to enforce high-contrast Gabay palette
+    darkTheme: Boolean = false, // Forced light theme always
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) androidx.compose.material3.dynamicDarkColorScheme(context) else androidx.compose.material3.dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = LightColorScheme,
         typography = Typography,
         content = content
     )

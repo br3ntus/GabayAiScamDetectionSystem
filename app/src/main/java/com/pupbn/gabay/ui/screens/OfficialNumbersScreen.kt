@@ -1,4 +1,4 @@
-// Screen displaying official hotline numbers of banks, e-wallets, and agencies with verification status and one-tap call (FR-09, FR-10).
+// Screen displaying official hotline numbers with Filipino category labels (Bangko, E-Wallet, Ahensya) and GabayScaffold (FR-09, FR-10).
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.layout.*
@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pupbn.gabay.data.local.GabayDatabase
 import com.pupbn.gabay.data.local.entity.OfficialContactEntity
+import com.pupbn.gabay.ui.components.GabayScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -31,36 +32,28 @@ fun OfficialNumbersScreen(
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
+    GabayScaffold(title = "Mga Opisyal na Numero", onBack = onBack) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(paddingValues)
                 .padding(24.dp)
         ) {
-            Button(onClick = onBack) {
-                Text("Balik", fontSize = 18.sp)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Mga Opisyal na Numero",
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(contacts) { contact ->
+                    val filipinoCategory = when (contact.category.lowercase()) {
+                        "bank" -> "Bangko"
+                        "ewallet" -> "E-Wallet"
+                        "agency" -> "Ahensya"
+                        else -> contact.category
+                    }
+
                     OfficialContactCard(
                         name = contact.name,
-                        category = contact.category,
+                        category = filipinoCategory,
                         number = contact.phoneNumber,
                         isVerified = contact.isVerified,
                         onCall = onCallNumber

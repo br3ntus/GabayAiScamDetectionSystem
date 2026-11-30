@@ -1,4 +1,4 @@
-// Screen for checking phone number against scam database with normalization (FR-07).
+// Screen for checking phone number against scam database with normalization and GabayScaffold (FR-07).
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.layout.*
@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pupbn.gabay.data.local.GabayDatabase
 import com.pupbn.gabay.data.local.entity.CheckCountEntity
+import com.pupbn.gabay.ui.components.GabayScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,24 +28,18 @@ fun CheckNumberScreen(
     val scope = rememberCoroutineScope()
     val dao = remember { GabayDatabase.getDatabase(context).scamDao() }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
+    GabayScaffold(title = "I-check ang Numero", onBack = onBack) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(paddingValues)
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Button(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-                Text("Balik", fontSize = 18.sp)
-            }
-
             Text(
-                text = "Suriin ang Numero",
-                style = MaterialTheme.typography.titleLarge
+                text = "Ilagay ang numero ng telepono upang suriin:",
+                style = MaterialTheme.typography.bodyLarge
             )
 
             OutlinedTextField(
@@ -69,7 +64,7 @@ fun CheckNumberScreen(
                                 saveNumberLog(dao, "Scam", "NumberList")
                             } else {
                                 isScam = false
-                                resultText = "Walang Record. Tandaan: Hindi ibig sabihin nito ay ligtas na ang numero."
+                                resultText = "WALANG RECORD: Hindi ibig sabihin nito ay ligtas na ang numero."
                                 saveNumberLog(dao, "WalangRecord", "NumberList")
                             }
                         }
