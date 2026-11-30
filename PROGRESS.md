@@ -11,25 +11,25 @@
 
 ## Phase 2: Data layer (Room) - COMPLETED
 - [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao
-- [x] First-run database seeding with scam types, sample patterns, scam numbers, official contacts, and guides
+- [x] First-run database seeding with scam types, sample patterns, 8 fake sample scam numbers (`09000000001` to `09000000008`), official contacts, and guides
 - [x] Build verification and local commit
 
 ## Phase 3: Message checker (FR-01 to FR-06) - COMPLETED
 - [x] Received shared text (`ACTION_SEND`) and paste input support (FR-01, FR-02)
 - [x] Rules engine and Gemini AI layer integration with constant `gemini-3.5-flash-lite`, `x-goog-api-key` header, system instructions, delimiters, and strict `MagIngat` fallback (FR-03, FR-04, FR-05)
 - [x] Result screen with status color, icon, reason, limit reminder, and guide links (NFR-03, FR-06)
-- [x] Saved check count log without storing message text (FR-18)
+- [x] Saved check log without storing message text (FR-18)
 - [x] Build verification and local commit
 
 ## Phase 4: Number checker, official numbers, guides (FR-07, FR-09, FR-10, FR-13, FR-15) - COMPLETED
 - [x] Phone number normalization and scam database lookup with "Walang Record" warning (FR-07)
-- [x] Official contacts list with verification labels ("Hindi pa verified") and one-tap `ACTION_DIAL` call button (FR-09, FR-10)
-- [x] Step-by-step report and block guides supporting offline usage (FR-13, FR-15, NFR-07)
+- [x] Official contacts list with Filipino category labels (`Bangko`, `E-Wallet`, `Ahensya`), verification labels, and one-tap `ACTION_DIAL` call button (FR-09, FR-10)
+- [x] Tabbed Report and Block guide screen with all steps visible as numbered cards supporting offline usage (FR-13, FR-15, NFR-07)
 - [x] Build verification and local commit
 
 ## Phase 5: Call alert (FR-08, FR-19) - COMPLETED
 - [x] Call Alert Setup screen requesting RoleManager call screening role and notification permissions (FR-19)
-- [x] CallScreeningService implementation providing warnings (`setDisallowCall(false)`) with notification actions ("Huwag Sagutin", "I-block") opening Block guide (FR-08)
+- [x] CallScreeningService implementation providing warnings (`setDisallowCall(false)`) with notification actions ("Huwag Sagutin", "I-block") opening Block guide, integrating `BuildConfig.DEBUG_TEST_SCAM_NUMBER` (FR-08)
 - [x] Build verification and local commit
 
 ## Phase 6-8: Backend, Admin Dashboard, and App Sync - COMPLETED
@@ -47,19 +47,19 @@
 |---|---|---|---|
 | FR-01 | Share intent (`ACTION_SEND`) | Done | Configured in AndroidManifest and MainActivity |
 | FR-02 | Paste text input | Done | Provided in CheckMessageScreen |
-| FR-03 | Message/link rules & AI check | Done | MessageCheckerEngine with rules and Gemini AI |
+| FR-03 | Message/link rules & AI check | Done | MessageCheckerEngine with rules and Gemini AI (`gemini-3.5-flash-lite`) |
 | FR-04 | Reason in Filipino sentences | Done | Displayed on ResultScreen |
 | FR-05 | Limitation reminder | Done | Shown on every ResultScreen |
 | FR-06 | Links to report/block guides | Done | Buttons on ResultScreen for MagIngat / Scam |
 | FR-07 | Phone number check & Walang Record | Done | CheckNumberScreen with normalization |
 | FR-08 | Incoming scam call warning | Partial | CallScreeningServiceImpl warns on match; live telecom testing pending device evaluation |
-| FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database |
+| FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database with Filipino categories |
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
 | FR-11 | Admin dashboard CRUD | Partial | Implemented in backend and admin dashboard; awaiting end-to-end deployment verification |
-| FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes and FR-12 |
-| FR-13 | Report guide steps | Done | GuideScreen with offline steps |
+| FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes (greeting, big primary button, 2x2 grid, outlined setup button) |
+| FR-13 | Report guide steps | Done | GuideScreen with tabbed offline steps |
 | FR-14 | Official source verification | Partial | Schema and verified status implemented; formal external source audit pending |
-| FR-15 | Block guide steps | Done | GuideScreen with offline steps |
+| FR-15 | Block guide steps | Done | GuideScreen with tabbed offline steps |
 | FR-16 | Filipino text | Done | All UI copy in Filipino |
 | FR-17 | Admin login | Done | Secure authentication with bcrypt and strict JWT |
 | FR-18 | Check counts only, no message text | Done | CheckLog table stores counts/results only |

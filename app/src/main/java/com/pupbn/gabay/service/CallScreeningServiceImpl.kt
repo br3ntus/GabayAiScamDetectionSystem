@@ -1,4 +1,4 @@
-// Call screening service providing incoming call warnings without blocking, featuring Huwag Sagutin and I-block actions and debug test numbers (FR-08).
+// Call screening service providing incoming call warnings without blocking, featuring Huwag Sagutin and I-block actions and debug test number from BuildConfig (FR-08).
 package com.pupbn.gabay.service
 
 import android.app.NotificationChannel
@@ -22,11 +22,6 @@ class CallScreeningServiceImpl : CallScreeningService() {
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
 
-    companion object {
-        // Debug-only test numbers for testing call alerts. Easy to edit. Do not commit real numbers.
-        val DEBUG_SCAM_TEST_NUMBERS = listOf("09123456789", "09987654321")
-    }
-
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onScreenCall(callDetails: Call.Details) {
         if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING) {
@@ -38,7 +33,9 @@ class CallScreeningServiceImpl : CallScreeningService() {
                 try {
                     val db = GabayDatabase.getDatabase(applicationContext)
                     val scamRecord = db.scamDao().getScamNumber(normalized)
-                    val isDebugMatch = BuildConfig.DEBUG && DEBUG_SCAM_TEST_NUMBERS.contains(normalized)
+
+                    val debugTestNumber = BuildConfig.DEBUG_TEST_SCAM_NUMBER
+                    val isDebugMatch = BuildConfig.DEBUG && !debugTestNumber.isNullOrBlank() && normalized == debugTestNumber
 
                     if (scamRecord != null || isDebugMatch) {
                         val note = scamRecord?.note ?: "DEBUG TEST SCAM NUMBER"

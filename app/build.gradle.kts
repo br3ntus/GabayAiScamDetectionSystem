@@ -25,6 +25,8 @@ android {
         versionName = "1.0"
         buildConfigField("String", "GEMINI_API_KEY", "\"${localProps.getProperty("GEMINI_API_KEY", "")}\"")
         buildConfigField("String", "GABAY_API_URL", "\"${localProps.getProperty("GABAY_API_URL", "")}\"")
+        buildConfigField("String", "DEBUG_TEST_SCAM_NUMBER", "\"${localProps.getProperty("DEBUG_TEST_SCAM_NUMBER", "")}\"")
+        buildConfigField("String", "DEBUG_TEST_SCAM_NUMBER", "\"${localProps.getProperty("DEBUG_TEST_SCAM_NUMBER", "")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -51,7 +53,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.material.icons.extended)
+    implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)

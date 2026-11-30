@@ -81,8 +81,15 @@ abstract class GabayDatabase : RoomDatabase() {
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s2, patternType = "keyword", patternText = "padala", severity = 2, reasonFil = "May isyu daw sa padala o package."))
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s9, patternType = "keyword", patternText = "sugar daddy", severity = 3, reasonFil = "Kakaibang alok ng relasyon na may kapalit na pera."))
 
-                // Sample Scam Number
+                // 8 Sample Scam Numbers (09000000001 to 09000000008)
                 dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000001", note = "SAMPLE ONLY"))
+                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000002", note = "SAMPLE ONLY"))
+                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000003", note = "SAMPLE ONLY"))
+                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000004", note = "SAMPLE ONLY"))
+                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000005", note = "SAMPLE ONLY"))
+                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000006", note = "SAMPLE ONLY"))
+                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000007", note = "SAMPLE ONLY"))
+                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000008", note = "SAMPLE ONLY"))
 
                 // Official Contacts
                 dao.insertOfficialContact(OfficialContactEntity(name = "Hotline 1326 (CICC)", category = "Agency", phoneNumber = "1326", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
