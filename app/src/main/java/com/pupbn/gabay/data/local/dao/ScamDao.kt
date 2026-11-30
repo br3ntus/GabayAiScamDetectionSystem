@@ -1,0 +1,51 @@
+// Data Access Object for querying scam numbers, patterns, official contacts, guides, and check logs.
+package com.pupbn.gabay.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import com.pupbn.gabay.data.local.entity.*
+
+@Dao
+interface ScamDao {
+    @Query("SELECT * FROM ScamNumber WHERE phoneNumber = :num AND isActive = 1")
+    suspend fun getScamNumber(num: String): ScamNumberEntity?
+
+    @Query("SELECT p.*, t.code AS scamCode FROM ScamPattern p LEFT JOIN ScamType t ON t.scamTypeId = p.scamTypeId WHERE p.isActive = 1")
+    suspend fun getAllActivePatterns(): List<ScamPatternEntity>
+
+    @Query("SELECT * FROM OfficialContact WHERE isActive = 1 ORDER BY category, name")
+    suspend fun getAllOfficialContacts(): List<OfficialContactEntity>
+
+    @Query("SELECT g.title, s.stepNo, s.instruction, s.imagePath FROM Guide g JOIN GuideStep s ON s.guideId = g.guideId WHERE g.guideType = :guideType ORDER BY s.stepNo")
+    suspend fun getGuideSteps(guideType: String): List<GuideStepInfo>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCheckLog(log: CheckCountEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertScamType(type: ScamTypeEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertScamNumber(number: ScamNumberEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertScamPattern(pattern: ScamPatternEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertOfficialContact(contact: OfficialContactEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertGuide(guide: GuideEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertGuideStep(step: GuideStepEntity): Long
+}
+
+data class GuideStepInfo(
+    val title: String,
+    val stepNo: Int,
+    val instruction: String,
+    val imagePath: String?
+)
