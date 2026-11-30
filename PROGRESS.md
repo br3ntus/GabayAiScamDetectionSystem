@@ -21,7 +21,11 @@
 - [x] Saved check count log without storing message text (FR-18)
 - [x] Build verification and local commit
 
-## Phase 4: Number checker, official numbers, guides (FR-07, FR-09, FR-10, FR-13, FR-15) - PENDING
-- [ ] Number normalization and lookup
-- [ ] Official numbers with one-tap ACTION_DIAL
-- [ ] Report and block guide screens
+## Phase 4: Number checker, official numbers, guides (FR-07, FR-09, FR-10, FR-13, FR-15) - COMPLETED
+- [x] Phone number normalization and scam database lookup with "Walang Record" warning (FR-07)
+- [x] Official contacts list with verification labels ("Hindi pa verified") and one-tap `ACTION_DIAL` call button (FR-09, FR-10)
+- [x] Step-by-step report and block guides supporting offline usage (FR-13, FR-15, NFR-07)
+- [x] Build verification and local commit
+
+## Phase 5: Call alert (FR-08, FR-19) - PENDING
+- [ ] Call alert setup screen and call screening service implementation
