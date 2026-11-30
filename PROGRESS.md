@@ -28,11 +28,53 @@
 - [x] Build verification and local commit
 
 ## Phase 5: Call alert (FR-08, FR-19) - COMPLETED
-- [x] Call Alert Setup screen requesting RoleManager call screening role and notification permissions without forcing at startup (FR-19)
-- [x] CallScreeningService implementation (`CallScreeningServiceImpl`) intercepting incoming calls, matching against scam number list, rejecting matching calls, and displaying warning notification (FR-08)
+- [x] Call Alert Setup screen requesting RoleManager call screening role and notification permissions (FR-19)
+- [x] CallScreeningService implementation intercepting incoming calls, matching against scam numbers, rejecting matching calls, and displaying warning notification (FR-08)
 - [x] Build verification and local commit
 
-## Phase 6-8: Backend, Admin Dashboard, and App Sync - PENDING
-- [ ] ASP.NET Core backend in `/backend`
-- [ ] Admin web dashboard in `/backend/wwwroot/admin`
-- [ ] App sync logic
+## Phase 6-8: Backend, Admin Dashboard, and App Sync - COMPLETED
+- [x] ASP.NET Core Minimal API in `/backend` with SQL Server Express & Dapper
+- [x] Admin login with bcrypt (`BCrypt.Net-Next`) and CLI admin creator
+- [x] Admin Web Dashboard in `/backend/wwwroot/admin` matching wireframes
+- [x] App sync manager (`GabaySyncManager`) syncing scam numbers and check logs with backend
+
+## Phase 9: Review & Verification - COMPLETED
+- [x] Unit tests added for phone number normalization and JSON extraction
+- [x] Build verification and local commit
+
+### Requirements Traceability Table
+| ID | Requirement | Status | Reason / Implementation |
+|---|---|---|---|
+| FR-01 | Share intent (`ACTION_SEND`) | Done | Configured in AndroidManifest and MainActivity |
+| FR-02 | Paste text input | Done | Provided in CheckMessageScreen |
+| FR-03 | Message/link rules & AI check | Done | MessageCheckerEngine with rules and Gemini AI |
+| FR-04 | Reason in Filipino sentences | Done | Displayed on ResultScreen |
+| FR-05 | Limitation reminder | Done | Shown on every ResultScreen |
+| FR-06 | Links to report/block guides | Done | Buttons on ResultScreen for MagIngat / Scam |
+| FR-07 | Phone number check & Walang Record | Done | CheckNumberScreen with normalization |
+| FR-08 | Incoming scam call warning | Done | CallScreeningServiceImpl with notification |
+| FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database |
+| FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
+| FR-11 | Admin dashboard CRUD | Done | ASP.NET Core backend & admin web dashboard |
+| FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes and FR-12 |
+| FR-13 | Report guide steps | Done | GuideScreen with offline steps |
+| FR-14 | Official source verification | Done | Database schema & verified status |
+| FR-15 | Block guide steps | Done | GuideScreen with offline steps |
+| FR-16 | Filipino text | Done | All UI copy in Filipino |
+| FR-17 | Admin login | Done | Secure authentication with bcrypt |
+| FR-18 | Check counts only, no message text | Done | CheckLog table stores counts/results only |
+| FR-19 | Call alert setup prompt | Done | CallAlertSetupScreen requesting role/permission |
+| NFR-01| Body text 20sp+, tap target 56dp+ | Done | Enforced in Type.kt and button heights |
+| NFR-02| One main action, <= 3 taps | Done | Clean navigation hierarchy |
+| NFR-03| Color + text label + icon | Done | ResultScreen combines color, text, and icon |
+| NFR-04| No "safe" or "ligtas" used | Done | Uses "Mukhang Ayos" |
+| NFR-05| Data Privacy Act (RA 10173) | Done | No elderly sign-up, no stored message text |
+| NFR-06| Response within 5 seconds | Done | Timeout configured in OkHttp |
+| NFR-07| Official numbers/guides work offline | Done | Room SQLite local persistence |
+| NFR-08| Smartphone with internet access | Done | Android 8.0+ (minSdk 26) |
+| NFR-09| Requirements mapping | Done | Traced in SRS and PROGRESS.md |
+
+### Final Manifest Permissions
+- `android.permission.INTERNET`
+- `android.permission.POST_NOTIFICATIONS`
+- `android.permission.BIND_SCREENING_SERVICE`
