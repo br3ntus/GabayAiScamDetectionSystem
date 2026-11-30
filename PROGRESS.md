@@ -29,13 +29,13 @@
 
 ## Phase 5: Call alert (FR-08, FR-19) - COMPLETED
 - [x] Call Alert Setup screen requesting RoleManager call screening role and notification permissions (FR-19)
-- [x] CallScreeningService implementation providing warnings (`setDisallowCall(false)`) with notification actions ("Huwag Sagutin", "I-block") as in wireframe (FR-08)
+- [x] CallScreeningService implementation providing warnings (`setDisallowCall(false)`) with notification actions ("Huwag Sagutin", "I-block") opening Block guide (FR-08)
 - [x] Build verification and local commit
 
 ## Phase 6-8: Backend, Admin Dashboard, and App Sync - COMPLETED
-- [x] ASP.NET Core Minimal API in `/backend` with SQL Server Express & Dapper, JWT auth, rate limiting, and input validation
+- [x] ASP.NET Core Minimal API in `/backend` with SQL Server Express & Dapper, strict JWT enforcement (min 32 chars), rate limiting, input validation, and full CRUD (PUT & DELETE soft delete) for ScamNumber, ScamPattern, OfficialContact, and GuideStep (FR-11)
 - [x] Admin login with bcrypt (`BCrypt.Net-Next`) and secure `--create-admin` validation
-- [x] Admin Web Dashboard in `/backend/wwwroot/admin` with XSS prevention (`textContent`) and full CRUD for scam numbers, patterns, official contacts, and guide steps (FR-11)
+- [x] Admin Web Dashboard in `/backend/wwwroot/admin` with XSS prevention (`textContent`) and edit/deactivate controls
 - [x] App sync manager (`GabaySyncManager`) syncing scam numbers and check logs with backend
 
 ## Phase 9: Review & Verification - COMPLETED
@@ -55,13 +55,13 @@
 | FR-08 | Incoming scam call warning | Partial | CallScreeningServiceImpl warns on match; live telecom testing pending device evaluation |
 | FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database |
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
-| FR-11 | Admin dashboard CRUD | Done | ASP.NET Core backend & admin web dashboard |
+| FR-11 | Admin dashboard CRUD | Partial | Implemented in backend and admin dashboard; awaiting end-to-end deployment verification |
 | FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes and FR-12 |
 | FR-13 | Report guide steps | Done | GuideScreen with offline steps |
-| FR-14 | Official source verification | Done | Database schema & verified status |
+| FR-14 | Official source verification | Partial | Schema and verified status implemented; formal external source audit pending |
 | FR-15 | Block guide steps | Done | GuideScreen with offline steps |
 | FR-16 | Filipino text | Done | All UI copy in Filipino |
-| FR-17 | Admin login | Done | Secure authentication with bcrypt and JWT |
+| FR-17 | Admin login | Done | Secure authentication with bcrypt and strict JWT |
 | FR-18 | Check counts only, no message text | Done | CheckLog table stores counts/results only |
 | FR-19 | Call alert setup prompt | Partial | CallAlertSetupScreen prompts user; requires OS role grant |
 | NFR-01| Body text 20sp+, tap target 56dp+ | Done | Enforced in Type.kt and button heights |

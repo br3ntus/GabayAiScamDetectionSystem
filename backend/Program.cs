@@ -1,4 +1,4 @@
-// ASP.NET Core minimal API backend for Gabay with JWT authentication, rate limiting, validation, and full admin CRUD for ScamPattern, OfficialContact, and GuideStep.
+// ASP.NET Core minimal API backend for Gabay with secure JWT enforcement (min 32 chars), rate limiting, validation, and full CRUD (PUT & DELETE soft-delete) for ScamNumber, ScamPattern, OfficialContact, and GuideStep.
 using BCrypt.Net;
 using Microsoft.Data.SqlClient;
 using Dapper;
@@ -14,7 +14,13 @@ builder.Services.AddEndpointsApiExplorer();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Server=localhost\\SQLEXPRESS;Database=GabayDB;Trusted_Connection=True;TrustServerCertificate=True;";
 
-var jwtSecret = Environment.GetEnvironmentVariable("GABAY_JWT_SECRET") ?? "GabaySuperSecretKeyForJwtSigning1234567890!";
+// JWT secret check: exit with error if missing or shorter than 32 characters
+var jwtSecret = Environment.GetEnvironmentVariable("GABAY_JWT_SECRET");
+if (string.IsNullOrEmpty(jwtSecret) || jwtSecret.Length < 32)
+{
+    Console.Error.WriteLine("Error: GABAY_JWT_SECRET environment variable is missing or shorter than 32 characters.");
+    Environment.Exit(1);
+}
 var keyBytes = Encoding.UTF8.GetBytes(jwtSecret);
 
 if (args.Contains("--create-admin"))
@@ -194,48 +200,80 @@ app.MapGet("/api/admin/recent-checks", async (HttpContext context) => {
 // Admin Scam Numbers CRUD
 app.MapPost("/api/admin/scam-numbers", async (HttpContext context, ScamNumberRequest req) => {
     if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
-
     using var connection = new SqlConnection(connectionString);
-    await connection.ExecuteAsync(
-        "INSERT INTO ScamNumber (PhoneNumber, Note) VALUES (@PhoneNumber, @Note)",
-        new { req.PhoneNumber, req.Note }
-    );
+    await connection.ExecuteAsync("INSERT INTO ScamNumber (PhoneNumber, Note) VALUES (@PhoneNumber, @Note)", new { req.PhoneNumber, req.Note });
+    return Results.Ok(new { success = true });
+});
+app.MapPut("/api/admin/scam-numbers/{id}", async (HttpContext context, int id, ScamNumberRequest req) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync("UPDATE ScamNumber SET PhoneNumber = @PhoneNumber, Note = @Note WHERE ScamNumberId = @Id", new { id, req.PhoneNumber, req.Note });
+    return Results.Ok(new { success = true });
+});
+app.MapDelete("/api/admin/scam-numbers/{id}", async (HttpContext context, int id) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync("UPDATE ScamNumber SET IsActive = 0 WHERE ScamNumberId = @Id", new { id });
     return Results.Ok(new { success = true });
 });
 
 // Admin Scam Patterns CRUD (FR-11)
 app.MapPost("/api/admin/scam-patterns", async (HttpContext context, ScamPatternRequest req) => {
     if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
-
     using var connection = new SqlConnection(connectionString);
-    await connection.ExecuteAsync(
-        "INSERT INTO ScamPattern (ScamTypeId, PatternType, PatternText, Severity, ReasonFil) VALUES (@ScamTypeId, @PatternType, @PatternText, @Severity, @ReasonFil)",
-        new { req.ScamTypeId, req.PatternType, req.PatternText, req.Severity, req.ReasonFil }
-    );
+    await connection.ExecuteAsync("INSERT INTO ScamPattern (ScamTypeId, PatternType, PatternText, Severity, ReasonFil) VALUES (@ScamTypeId, @PatternType, @PatternText, @Severity, @ReasonFil)", new { req.ScamTypeId, req.PatternType, req.PatternText, req.Severity, req.ReasonFil });
+    return Results.Ok(new { success = true });
+});
+app.MapPut("/api/admin/scam-patterns/{id}", async (HttpContext context, int id, ScamPatternRequest req) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync("UPDATE ScamPattern SET ScamTypeId = @ScamTypeId, PatternType = @PatternType, PatternText = @PatternText, Severity = @Severity, ReasonFil = @ReasonFil WHERE PatternId = @Id", new { id, req.ScamTypeId, req.PatternType, req.PatternText, req.Severity, req.ReasonFil });
+    return Results.Ok(new { success = true });
+});
+app.MapDelete("/api/admin/scam-patterns/{id}", async (HttpContext context, int id) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync("UPDATE ScamPattern SET IsActive = 0 WHERE PatternId = @Id", new { id });
     return Results.Ok(new { success = true });
 });
 
 // Admin Official Contacts CRUD (FR-11)
 app.MapPost("/api/admin/official-contacts", async (HttpContext context, OfficialContactRequest req) => {
     if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
-
     using var connection = new SqlConnection(connectionString);
-    await connection.ExecuteAsync(
-        "INSERT INTO OfficialContact (Name, Category, PhoneNumber, SourceUrl, VerifiedOn) VALUES (@Name, @Category, @PhoneNumber, @SourceUrl, @VerifiedOn)",
-        new { req.Name, req.Category, req.PhoneNumber, req.SourceUrl, VerifiedOn = DateTime.UtcNow.ToString("yyyy-MM-dd") }
-    );
+    await connection.ExecuteAsync("INSERT INTO OfficialContact (Name, Category, PhoneNumber, SourceUrl, VerifiedOn) VALUES (@Name, @Category, @PhoneNumber, @SourceUrl, @VerifiedOn)", new { req.Name, req.Category, req.PhoneNumber, req.SourceUrl, VerifiedOn = DateTime.UtcNow.ToString("yyyy-MM-dd") });
+    return Results.Ok(new { success = true });
+});
+app.MapPut("/api/admin/official-contacts/{id}", async (HttpContext context, int id, OfficialContactRequest req) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync("UPDATE OfficialContact SET Name = @Name, Category = @Category, PhoneNumber = @PhoneNumber, SourceUrl = @SourceUrl WHERE ContactId = @Id", new { id, req.Name, req.Category, req.PhoneNumber, req.SourceUrl });
+    return Results.Ok(new { success = true });
+});
+app.MapDelete("/api/admin/official-contacts/{id}", async (HttpContext context, int id) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync("UPDATE OfficialContact SET IsActive = 0 WHERE ContactId = @Id", new { id });
     return Results.Ok(new { success = true });
 });
 
 // Admin Guide Steps CRUD (FR-11)
 app.MapPost("/api/admin/guide-steps", async (HttpContext context, GuideStepRequest req) => {
     if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
-
     using var connection = new SqlConnection(connectionString);
-    await connection.ExecuteAsync(
-        "INSERT INTO GuideStep (GuideId, StepNo, Instruction) VALUES (@GuideId, @StepNo, @Instruction)",
-        new { req.GuideId, req.StepNo, req.Instruction }
-    );
+    await connection.ExecuteAsync("INSERT INTO GuideStep (GuideId, StepNo, Instruction) VALUES (@GuideId, @StepNo, @Instruction)", new { req.GuideId, req.StepNo, req.Instruction });
+    return Results.Ok(new { success = true });
+});
+app.MapPut("/api/admin/guide-steps/{id}", async (HttpContext context, int id, GuideStepRequest req) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync("UPDATE GuideStep SET GuideId = @GuideId, StepNo = @StepNo, Instruction = @Instruction WHERE StepId = @Id", new { id, req.GuideId, req.StepNo, req.Instruction });
+    return Results.Ok(new { success = true });
+});
+app.MapDelete("/api/admin/guide-steps/{id}", async (HttpContext context, int id) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync("DELETE FROM GuideStep WHERE StepId = @Id", new { id });
     return Results.Ok(new { success = true });
 });
 

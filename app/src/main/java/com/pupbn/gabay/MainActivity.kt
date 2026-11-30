@@ -1,4 +1,4 @@
-// Main activity of Gabay hosting Navigation Compose, message checking engine, and shared intent handler (FR-01, FR-03).
+// Main activity of Gabay hosting Navigation Compose, message checking engine, shared intent handler, and block action intent handler (FR-01, FR-08, FR-15).
 package com.pupbn.gabay
 
 import android.content.Intent
@@ -35,10 +35,14 @@ class MainActivity : ComponentActivity() {
         val db = GabayDatabase.getDatabase(applicationContext)
         checkerEngine = MessageCheckerEngine(db.scamDao())
 
-        // Check if started via ACTION_SEND share intent
         var sharedText: String? = null
+        var startDestination = "home"
+
         if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+            startDestination = "check_message"
+        } else if (intent?.action == "com.pupbn.gabay.ACTION_BLOCK") {
+            startDestination = "block_guide"
         }
 
         setContent {
@@ -50,8 +54,6 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     var checkResultState by remember { mutableStateOf<CheckResult?>(null) }
                     var isLoading by remember { mutableStateOf(false) }
-
-                    val startDestination = if (!sharedText.isNullOrBlank()) "check_message" else "home"
 
                     NavHost(navController = navController, startDestination = startDestination) {
                         composable("home") {
