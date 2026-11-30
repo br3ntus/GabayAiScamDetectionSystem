@@ -1,7 +1,8 @@
-// Room database instance for Gabay version 2 with automated initial seeding of scam types, patterns, 8 fake sample numbers, official contacts, and detailed report/block guides.
+// Room database instance for Gabay version 2 with robust onCreate and onDestructiveMigration seeding and duplicate prevention.
 package com.pupbn.gabay.data.local
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -39,25 +40,19 @@ abstract class GabayDatabase : RoomDatabase() {
                     GabayDatabase::class.java,
                     "gabay_db"
                 )
-                    .fallbackToDestructiveMigration()
-                    .addCallback(GabayDatabaseCallback())
+                    .fallbackToDestructiveMigration(false)
+                    .addCallback(GabayDatabaseCallback(context.applicationContext))
                     .build()
                 INSTANCE = instance
                 instance
             }
         }
 
-        private class GabayDatabaseCallback : RoomDatabase.Callback() {
-            override fun onCreate(db: SupportSQLiteDatabase) {
-                super.onCreate(db)
-                INSTANCE?.let { database ->
-                    CoroutineScope(Dispatchers.IO).launch {
-                        seedDatabase(database.scamDao())
-                    }
-                }
-            }
+        suspend fun seedDatabaseIfEmpty(dao: ScamDao) {
+            try {
+                val existingContacts = dao.getAllOfficialContacts()
+                if (existingContacts.isNotEmpty()) return
 
-            private suspend fun seedDatabase(dao: ScamDao) {
                 // Scam Types S1, S2, S3, S5, S9
                 val s1 = dao.insertScamType(ScamTypeEntity(code = "S1", description = "Text message with a link to click (prize, delivery)"))
                 val s2 = dao.insertScamType(ScamTypeEntity(code = "S2", description = "Message from bank, GCash, or Maya about an account problem"))
@@ -82,14 +77,9 @@ abstract class GabayDatabase : RoomDatabase() {
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s9, patternType = "keyword", patternText = "sugar daddy", severity = 3, reasonFil = "Kakaibang alok ng relasyon na may kapalit na pera."))
 
                 // 8 Sample Scam Numbers (09000000001 to 09000000008)
-                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000001", note = "SAMPLE ONLY"))
-                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000002", note = "SAMPLE ONLY"))
-                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000003", note = "SAMPLE ONLY"))
-                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000004", note = "SAMPLE ONLY"))
-                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000005", note = "SAMPLE ONLY"))
-                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000006", note = "SAMPLE ONLY"))
-                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000007", note = "SAMPLE ONLY"))
-                dao.insertScamNumber(ScamNumberEntity(phoneNumber = "09000000008", note = "SAMPLE ONLY"))
+                for (i in 1..8) {
+                    dao.insertScamNumber(ScamNumberEntity(phoneNumber = "0900000000$i", note = "SAMPLE ONLY"))
+                }
 
                 // Official Contacts
                 dao.insertOfficialContact(OfficialContactEntity(name = "Hotline 1326 (CICC)", category = "Agency", phoneNumber = "1326", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
@@ -118,6 +108,31 @@ abstract class GabayDatabase : RoomDatabase() {
                 dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 3, instruction = "Hanapin at pindutin ang tawag mula sa numerong gusto mong i-block.", sourceUrl = blockSourceUrl))
                 dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 4, instruction = "Pindutin ang Block o Block / report spam.", sourceUrl = blockSourceUrl))
                 dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 5, instruction = "Pindutin ang Block para kumpirmahin.", sourceUrl = blockSourceUrl))
+            } catch (e: Exception) {
+                Log.e("GabayDatabase", "Seeding error", e)
+            }
+        }
+
+        private class GabayDatabaseCallback(private val context: Context) : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                triggerSeed()
+            }
+
+            override fun onDestructiveMigration(db: SupportSQLiteDatabase) {
+                super.onDestructiveMigration(db)
+                triggerSeed()
+            }
+
+            private fun triggerSeed() {
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val db = getDatabase(context)
+                        seedDatabaseIfEmpty(db.scamDao())
+                    } catch (e: Exception) {
+                        Log.e("GabayDatabase", "Callback seeding failed", e)
+                    }
+                }
             }
         }
     }

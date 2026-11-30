@@ -10,7 +10,7 @@
 - [x] Build verification and local commit
 
 ## Phase 2: Data layer (Room) - COMPLETED
-- [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao (version 2 with destructive migration fallback)
+- [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao (version 2 with robust `onCreate` and `onDestructiveMigration` seeding callbacks, plus empty check fallback)
 - [x] First-run database seeding with scam types, sample patterns, 8 fake sample scam numbers (`09000000001` to `09000000008`), official contacts, and detailed report (6 steps) & block (5 steps) guides
 - [x] Build verification and local commit
 
@@ -24,7 +24,7 @@
 ## Phase 4: Number checker, official numbers, guides (FR-07, FR-09, FR-10, FR-13, FR-15) - COMPLETED
 - [x] Phone number normalization and scam database lookup with "Walang Record" warning (FR-07)
 - [x] Official contacts list with Filipino category labels (`Bangko`, `E-Wallet`, `Ahensya`), verification labels, and one-tap `ACTION_DIAL` call button (FR-09, FR-10)
-- [x] Tabbed Report and Block guide screen with all steps visible as numbered cards supporting offline usage (FR-13, FR-15, NFR-07)
+- [x] Tabbed Report and Block guide screen with correct initial tab routing (`initialGuideType`) and numbered cards supporting offline usage (FR-13, FR-15, NFR-07)
 - [x] Build verification and local commit
 
 ## Phase 5: Call alert (FR-08, FR-19) - COMPLETED
@@ -39,6 +39,7 @@
 - [x] App sync manager (`GabaySyncManager`) syncing scam numbers and check logs with backend
 
 ## Phase 9: Review & Verification - COMPLETED
+- [x] Dark status bar icons enabled via `SystemBarStyle.light` in `enableEdgeToEdge()`
 - [x] Unit tests added for phone number normalization and JSON extraction
 - [x] Build verification and local commit
 

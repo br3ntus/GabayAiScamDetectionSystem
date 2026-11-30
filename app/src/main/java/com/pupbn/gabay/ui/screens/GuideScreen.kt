@@ -1,4 +1,4 @@
-// Guide screen with Mag-report and Mag-block tabs, numbered cards (>= 20sp), sourceUrl, and footer note (FR-13, FR-15, NFR-07).
+// Guide screen with Mag-report and Mag-block tabs remembering initialGuideType, numbered cards (>= 20sp), sourceUrl, and footer note (FR-13, FR-15, NFR-07).
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.layout.*
@@ -24,7 +24,7 @@ fun GuideScreen(
 ) {
     val context = LocalContext.current
     val dao = remember { GabayDatabase.getDatabase(context).scamDao() }
-    var selectedTab by remember { mutableStateOf(if (initialGuideType == "Block") 1 else 0) }
+    var selectedTab by remember(initialGuideType) { mutableStateOf(if (initialGuideType == "Block") 1 else 0) }
     var steps by remember { mutableStateOf<List<GuideStepInfo>>(emptyList()) }
 
     val guideTypeStr = if (selectedTab == 0) "Report" else "Block"
