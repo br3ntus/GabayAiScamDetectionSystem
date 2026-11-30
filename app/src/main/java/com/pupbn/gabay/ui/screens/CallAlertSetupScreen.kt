@@ -21,7 +21,7 @@ fun CallAlertSetupScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    var statusMessage by remember { mutableStateOf("I-click ang button sa ibaba upang paganahin ang alerto sa tawag.") }
+    var statusMessage by remember { mutableStateOf("I-click ang button sa itaas upang paganahin ang alerto sa tawag.") }
 
     val roleLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()

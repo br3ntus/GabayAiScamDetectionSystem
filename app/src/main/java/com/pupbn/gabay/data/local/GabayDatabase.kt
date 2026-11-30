@@ -1,4 +1,4 @@
-// Room database instance for Gabay with automated initial seeding of scam types, patterns, numbers, contacts, and guides.
+// Room database instance for Gabay version 2 with automated initial seeding of scam types, patterns, 8 fake sample numbers, official contacts, and detailed report/block guides.
 package com.pupbn.gabay.data.local
 
 import android.content.Context
@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
         GuideStepEntity::class,
         CheckCountEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class GabayDatabase : RoomDatabase() {
@@ -39,6 +39,7 @@ abstract class GabayDatabase : RoomDatabase() {
                     GabayDatabase::class.java,
                     "gabay_db"
                 )
+                    .fallbackToDestructiveMigration()
                     .addCallback(GabayDatabaseCallback())
                     .build()
                 INSTANCE = instance
@@ -64,12 +65,11 @@ abstract class GabayDatabase : RoomDatabase() {
                 val s5 = dao.insertScamType(ScamTypeEntity(code = "S5", description = "Message or call from a fake relative or friend asking for money"))
                 val s9 = dao.insertScamType(ScamTypeEntity(code = "S9", description = "Fake romantic or friendly contact"))
 
-                // Scam Patterns (3 from SQL + 10 more sample Filipino/Taglish patterns)
+                // Scam Patterns
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s3, patternType = "keyword", patternText = "OTP", severity = 3, reasonFil = "Humihingi ng OTP. Hindi ito hihingin ng totoong bangko."))
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s1, patternType = "keyword", patternText = "claim your prize", severity = 2, reasonFil = "Nagsasabing may premyo ka."))
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s1, patternType = "domain", patternText = "bit.ly", severity = 1, reasonFil = "Pinaikling link. Hindi makita kung saan papunta."))
 
-                // 10 more sample patterns (sample)
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s2, patternType = "keyword", patternText = "i-verify ang account", severity = 3, reasonFil = "Pinipilit kang i-verify ang account sa kahina-hinalang link."))
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s2, patternType = "keyword", patternText = "banned", severity = 2, reasonFil = "Nagbabalang maba-block o ma-suspend ang iyong account."))
                 dao.insertScamPattern(ScamPatternEntity(scamTypeId = s1, patternType = "keyword", patternText = "congratulations", severity = 2, reasonFil = "Puro papuri at premyo na kadalasang panlilinlang."))
@@ -98,18 +98,26 @@ abstract class GabayDatabase : RoomDatabase() {
                 dao.insertOfficialContact(OfficialContactEntity(name = "Maya", category = "EWallet", phoneNumber = "[OFFICIAL NUMBER]", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
 
                 // Guides
-                val reportGuideId = dao.insertGuide(GuideEntity(guideType = "Report", title = "Paano Mag-report ng Scam"))
-                val blockGuideId = dao.insertGuide(GuideEntity(guideType = "Block", title = "Paano Mag-block ng Numero"))
+                val reportFooter = "Galing ang mga hakbang na ito sa mga ulat ng balita. Hindi pa verified sa opisyal na pahina."
+                val reportGuideId = dao.insertGuide(GuideEntity(guideType = "Report", title = "Paano Mag-report ng Scam", footerNote = reportFooter))
 
-                // 3 steps for Report Guide
-                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 1, instruction = "[Hakbang mula sa opisyal na pinagmulan]"))
-                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 2, instruction = "[Hakbang mula sa opisyal na pinagmulan]"))
-                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 3, instruction = "[Hakbang mula sa opisyal na pinagmulan]"))
+                val reportSourceUrl = "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app"
+                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 1, instruction = "Huwag sagutin ang mensahe at huwag pindutin ang link."))
+                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 2, instruction = "Kunan ng screenshot ang mensahe. Dapat kita ang numero ng nagpadala."))
+                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 3, instruction = "Kung may nawalang pera, tawagan agad ang bangko o e-wallet mo."))
+                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 4, instruction = "Para sa agarang tulong, tawagan ang Hotline 1326. Libre ito at bukas 24 oras.", sourceUrl = reportSourceUrl))
+                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 5, instruction = "O gamitin ang eGovPH app. I-download ito at mag-register kung wala ka pa. Buksan ang app, pindutin ang More, tapos Report.", sourceUrl = reportSourceUrl))
+                dao.insertGuideStep(GuideStepEntity(guideId = reportGuideId, stepNo = 6, instruction = "Piliin ang Scam, tapos Text Scam. Ilagay ang hanggang 5 screenshot, isulat ang nangyari, at pindutin ang Submit.", sourceUrl = reportSourceUrl))
 
-                // 3 steps for Block Guide
-                dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 1, instruction = "[Hakbang mula sa opisyal na pinagmulan]"))
-                dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 2, instruction = "[Hakbang mula sa opisyal na pinagmulan]"))
-                dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 3, instruction = "[Hakbang mula sa opisyal na pinagmulan]"))
+                val blockFooter = "Maaaring iba ang itsura sa phone mo. Kung hindi mo makita ang mga ito, hanapin ang Blocked numbers sa settings ng Phone app."
+                val blockGuideId = dao.insertGuide(GuideEntity(guideType = "Block", title = "Paano Mag-block ng Numero", footerNote = blockFooter))
+
+                val blockSourceUrl = "https://support.google.com/phoneapp/answer/6325463"
+                dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 1, instruction = "Buksan ang Phone app, ang app na ginagamit mo sa pagtawag.", sourceUrl = blockSourceUrl))
+                dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 2, instruction = "Pindutin ang tatlong tuldok (More), tapos Call history o Recents.", sourceUrl = blockSourceUrl))
+                dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 3, instruction = "Hanapin at pindutin ang tawag mula sa numerong gusto mong i-block.", sourceUrl = blockSourceUrl))
+                dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 4, instruction = "Pindutin ang Block o Block / report spam.", sourceUrl = blockSourceUrl))
+                dao.insertGuideStep(GuideStepEntity(guideId = blockGuideId, stepNo = 5, instruction = "Pindutin ang Block para kumpirmahin.", sourceUrl = blockSourceUrl))
             }
         }
     }

@@ -1,4 +1,4 @@
-// Guide screen with Mag-report and Mag-block tabs and all steps visible as numbered cards matching Report and Block Guide.png (FR-13, FR-15, NFR-07).
+// Guide screen with Mag-report and Mag-block tabs, numbered cards (>= 20sp), sourceUrl, and footer note (FR-13, FR-15, NFR-07).
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.layout.*
@@ -35,6 +35,8 @@ fun GuideScreen(
         }
     }
 
+    val footerNote = steps.firstOrNull()?.footerNote
+
     GabayScaffold(title = guideTitle, onBack = onBack) { paddingValues ->
         Column(
             modifier = Modifier
@@ -58,7 +60,9 @@ fun GuideScreen(
 
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
             ) {
                 items(steps) { step ->
                     Card(
@@ -81,8 +85,29 @@ fun GuideScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontSize = 20.sp
                             )
+                            if (!step.sourceUrl.isNullOrBlank()) {
+                                Text(
+                                    text = "Pinagmulan: ${step.sourceUrl}",
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
+                }
+            }
+
+            if (!footerNote.isNullOrBlank()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Text(
+                        text = footerNote,
+                        fontSize = 16.sp,
+                        modifier = Modifier.padding(16.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }

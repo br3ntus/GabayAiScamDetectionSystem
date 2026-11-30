@@ -18,7 +18,7 @@ interface ScamDao {
     @Query("SELECT * FROM OfficialContact WHERE isActive = 1 ORDER BY category, name")
     suspend fun getAllOfficialContacts(): List<OfficialContactEntity>
 
-    @Query("SELECT g.title, s.stepNo, s.instruction, s.imagePath FROM Guide g JOIN GuideStep s ON s.guideId = g.guideId WHERE g.guideType = :guideType ORDER BY s.stepNo")
+    @Query("SELECT g.title, g.guideType, g.footerNote, s.stepNo, s.instruction, s.sourceUrl FROM Guide g JOIN GuideStep s ON s.guideId = g.guideId WHERE g.guideType = :guideType ORDER BY s.stepNo")
     suspend fun getGuideSteps(guideType: String): List<GuideStepInfo>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -45,7 +45,9 @@ interface ScamDao {
 
 data class GuideStepInfo(
     val title: String,
+    val guideType: String,
+    val footerNote: String?,
     val stepNo: Int,
     val instruction: String,
-    val imagePath: String?
+    val sourceUrl: String?
 )

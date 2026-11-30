@@ -10,8 +10,8 @@
 - [x] Build verification and local commit
 
 ## Phase 2: Data layer (Room) - COMPLETED
-- [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao
-- [x] First-run database seeding with scam types, sample patterns, 8 fake sample scam numbers (`09000000001` to `09000000008`), official contacts, and guides
+- [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao (version 2 with destructive migration fallback)
+- [x] First-run database seeding with scam types, sample patterns, 8 fake sample scam numbers (`09000000001` to `09000000008`), official contacts, and detailed report (6 steps) & block (5 steps) guides
 - [x] Build verification and local commit
 
 ## Phase 3: Message checker (FR-01 to FR-06) - COMPLETED
@@ -57,9 +57,9 @@
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
 | FR-11 | Admin dashboard CRUD | Partial | Implemented in backend and admin dashboard; awaiting end-to-end deployment verification |
 | FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes (greeting, big primary button, 2x2 grid, outlined setup button) |
-| FR-13 | Report guide steps | Done | GuideScreen with tabbed offline steps |
+| FR-13 | Report guide steps | Partial | Seeded with exact 6 steps and news source URL; marked Partial until verified in the real eGovPH app |
 | FR-14 | Official source verification | Partial | Schema and verified status implemented; formal external source audit pending |
-| FR-15 | Block guide steps | Done | GuideScreen with tabbed offline steps |
+| FR-15 | Block guide steps | Partial | Seeded with exact 5 steps; marked Partial until verified on target devices |
 | FR-16 | Filipino text | Done | All UI copy in Filipino |
 | FR-17 | Admin login | Done | Secure authentication with bcrypt and strict JWT |
 | FR-18 | Check counts only, no message text | Done | CheckLog table stores counts/results only |
