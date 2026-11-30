@@ -27,5 +27,12 @@
 - [x] Step-by-step report and block guides supporting offline usage (FR-13, FR-15, NFR-07)
 - [x] Build verification and local commit
 
-## Phase 5: Call alert (FR-08, FR-19) - PENDING
-- [ ] Call alert setup screen and call screening service implementation
+## Phase 5: Call alert (FR-08, FR-19) - COMPLETED
+- [x] Call Alert Setup screen requesting RoleManager call screening role and notification permissions without forcing at startup (FR-19)
+- [x] CallScreeningService implementation (`CallScreeningServiceImpl`) intercepting incoming calls, matching against scam number list, rejecting matching calls, and displaying warning notification (FR-08)
+- [x] Build verification and local commit
+
+## Phase 6-8: Backend, Admin Dashboard, and App Sync - PENDING
+- [ ] ASP.NET Core backend in `/backend`
+- [ ] Admin web dashboard in `/backend/wwwroot/admin`
+- [ ] App sync logic
