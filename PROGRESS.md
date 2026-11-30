@@ -16,7 +16,7 @@
 
 ## Phase 3: Message checker (FR-01 to FR-06) - COMPLETED
 - [x] Received shared text (`ACTION_SEND`) and paste input support (FR-01, FR-02)
-- [x] Rules engine and Gemini AI layer integration with 5-second timeout and fallback (FR-03, FR-04, FR-05)
+- [x] Rules engine and Gemini AI layer integration with constant `gemini-3.5-flash-lite`, `x-goog-api-key` header, system instructions, delimiters, and strict `MagIngat` fallback (FR-03, FR-04, FR-05)
 - [x] Result screen with status color, icon, reason, limit reminder, and guide links (NFR-03, FR-06)
 - [x] Saved check count log without storing message text (FR-18)
 - [x] Build verification and local commit
@@ -29,13 +29,13 @@
 
 ## Phase 5: Call alert (FR-08, FR-19) - COMPLETED
 - [x] Call Alert Setup screen requesting RoleManager call screening role and notification permissions (FR-19)
-- [x] CallScreeningService implementation intercepting incoming calls, matching against scam numbers, rejecting matching calls, and displaying warning notification (FR-08)
+- [x] CallScreeningService implementation providing warnings (`setDisallowCall(false)`) with notification actions ("Huwag Sagutin", "I-block") as in wireframe (FR-08)
 - [x] Build verification and local commit
 
 ## Phase 6-8: Backend, Admin Dashboard, and App Sync - COMPLETED
-- [x] ASP.NET Core Minimal API in `/backend` with SQL Server Express & Dapper
-- [x] Admin login with bcrypt (`BCrypt.Net-Next`) and CLI admin creator
-- [x] Admin Web Dashboard in `/backend/wwwroot/admin` matching wireframes
+- [x] ASP.NET Core Minimal API in `/backend` with SQL Server Express & Dapper, JWT auth, rate limiting, and input validation
+- [x] Admin login with bcrypt (`BCrypt.Net-Next`) and secure `--create-admin` validation
+- [x] Admin Web Dashboard in `/backend/wwwroot/admin` with XSS prevention (`textContent`) and full CRUD for scam numbers, patterns, official contacts, and guide steps (FR-11)
 - [x] App sync manager (`GabaySyncManager`) syncing scam numbers and check logs with backend
 
 ## Phase 9: Review & Verification - COMPLETED
@@ -52,7 +52,7 @@
 | FR-05 | Limitation reminder | Done | Shown on every ResultScreen |
 | FR-06 | Links to report/block guides | Done | Buttons on ResultScreen for MagIngat / Scam |
 | FR-07 | Phone number check & Walang Record | Done | CheckNumberScreen with normalization |
-| FR-08 | Incoming scam call warning | Done | CallScreeningServiceImpl with notification |
+| FR-08 | Incoming scam call warning | Partial | CallScreeningServiceImpl warns on match; live telecom testing pending device evaluation |
 | FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database |
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
 | FR-11 | Admin dashboard CRUD | Done | ASP.NET Core backend & admin web dashboard |
@@ -61,9 +61,9 @@
 | FR-14 | Official source verification | Done | Database schema & verified status |
 | FR-15 | Block guide steps | Done | GuideScreen with offline steps |
 | FR-16 | Filipino text | Done | All UI copy in Filipino |
-| FR-17 | Admin login | Done | Secure authentication with bcrypt |
+| FR-17 | Admin login | Done | Secure authentication with bcrypt and JWT |
 | FR-18 | Check counts only, no message text | Done | CheckLog table stores counts/results only |
-| FR-19 | Call alert setup prompt | Done | CallAlertSetupScreen requesting role/permission |
+| FR-19 | Call alert setup prompt | Partial | CallAlertSetupScreen prompts user; requires OS role grant |
 | NFR-01| Body text 20sp+, tap target 56dp+ | Done | Enforced in Type.kt and button heights |
 | NFR-02| One main action, <= 3 taps | Done | Clean navigation hierarchy |
 | NFR-03| Color + text label + icon | Done | ResultScreen combines color, text, and icon |

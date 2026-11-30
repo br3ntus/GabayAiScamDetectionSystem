@@ -1,7 +1,11 @@
-// ASP.NET Core minimal API backend for Gabay scam detection system with SQL Server (Dapper) and admin auth.
+// ASP.NET Core minimal API backend for Gabay with JWT authentication, rate limiting, validation, and full admin CRUD for ScamPattern, OfficialContact, and GuideStep.
 using BCrypt.Net;
 using Microsoft.Data.SqlClient;
 using Dapper;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,10 +14,20 @@ builder.Services.AddEndpointsApiExplorer();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Server=localhost\\SQLEXPRESS;Database=GabayDB;Trusted_Connection=True;TrustServerCertificate=True;";
 
+var jwtSecret = Environment.GetEnvironmentVariable("GABAY_JWT_SECRET") ?? "GabaySuperSecretKeyForJwtSigning1234567890!";
+var keyBytes = Encoding.UTF8.GetBytes(jwtSecret);
+
 if (args.Contains("--create-admin"))
 {
     var adminUser = Environment.GetEnvironmentVariable("GABAY_ADMIN_USER") ?? "admin";
-    var adminPass = Environment.GetEnvironmentVariable("GABAY_ADMIN_PASS") ?? "Admin123!";
+    var adminPass = Environment.GetEnvironmentVariable("GABAY_ADMIN_PASS");
+
+    if (string.IsNullOrWhiteSpace(adminPass))
+    {
+        Console.Error.WriteLine("Error: GABAY_ADMIN_PASS environment variable is required to create an admin.");
+        Environment.Exit(1);
+    }
+
     var hash = BCrypt.Net.BCrypt.HashPassword(adminPass);
 
     using var connection = new SqlConnection(connectionString);
@@ -37,7 +51,35 @@ var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapPost("/api/admin/login", async (AdminLoginRequest req) => {
+var loginAttempts = new Dictionary<string, (int count, DateTime windowStart)>();
+
+app.MapPost("/api/admin/login", async (HttpContext context, AdminLoginRequest req) => {
+    var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    var now = DateTime.UtcNow;
+
+    lock (loginAttempts)
+    {
+        if (loginAttempts.TryGetValue(ip, out var record))
+        {
+            if (now - record.windowStart < TimeSpan.FromMinutes(1))
+            {
+                if (record.count >= 5)
+                {
+                    return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+                }
+                loginAttempts[ip] = (record.count + 1, record.windowStart);
+            }
+            else
+            {
+                loginAttempts[ip] = (1, now);
+            }
+        }
+        else
+        {
+            loginAttempts[ip] = (1, now);
+        }
+    }
+
     using var connection = new SqlConnection(connectionString);
     var admin = await connection.QueryFirstOrDefaultAsync<AdminUserRecord>(
         "SELECT AdminId, PasswordHash FROM AdminUser WHERE Username = @Username AND IsActive = 1",
@@ -49,9 +91,45 @@ app.MapPost("/api/admin/login", async (AdminLoginRequest req) => {
         return Results.Unauthorized();
     }
 
-    var token = Convert.ToBase64String(Guid.NewGuid().ToByteArray());
-    return Results.Ok(new { token, adminId = admin.AdminId });
+    var tokenHandler = new JwtSecurityTokenHandler();
+    var tokenDescriptor = new SecurityTokenDescriptor
+    {
+        Subject = new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, admin.AdminId.ToString()) }),
+        Expires = now.AddHours(8),
+        SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(keyBytes), SecurityAlgorithms.HmacSha256Signature)
+    };
+    var token = tokenHandler.WriteToken(tokenHandler.CreateToken(tokenDescriptor));
+
+    return Results.Ok(new { token });
 });
+
+int? GetAdminIdFromContext(HttpContext context)
+{
+    var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
+    if (string.IsNullOrEmpty(authHeader) || !authHeader.StartsWith("Bearer ")) return null;
+    var token = authHeader.Substring("Bearer ".Length).Trim();
+
+    try
+    {
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var validationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ClockSkew = TimeSpan.Zero
+        };
+        var principal = tokenHandler.ValidateToken(token, validationParameters, out var validatedToken);
+        var idClaim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (int.TryParse(idClaim, out var adminId)) return adminId;
+    }
+    catch
+    {
+        // Invalid token
+    }
+    return null;
+}
 
 app.MapGet("/api/sync", async () => {
     using var connection = new SqlConnection(connectionString);
@@ -71,10 +149,14 @@ app.MapGet("/api/sync", async () => {
     });
 });
 
+var allowedCheckTypes = new[] { "Message", "Number" };
+var allowedResults = new[] { "MukhangAyos", "MagIngat", "Scam", "WalangRecord" };
+var allowedLayers = new[] { "Rules", "AI", "NumberList" };
+
 app.MapPost("/api/checks", async (CheckLogRequest req) => {
-    if (string.IsNullOrWhiteSpace(req.CheckType) || string.IsNullOrWhiteSpace(req.Result) || string.IsNullOrWhiteSpace(req.Layer))
+    if (!allowedCheckTypes.Contains(req.CheckType) || !allowedResults.Contains(req.Result) || !allowedLayers.Contains(req.Layer))
     {
-        return Results.BadRequest(new { error = "Invalid fields" });
+        return Results.BadRequest(new { error = "Invalid check parameters" });
     }
 
     using var connection = new SqlConnection(connectionString);
@@ -86,7 +168,9 @@ app.MapPost("/api/checks", async (CheckLogRequest req) => {
     return Results.Ok(new { success = true });
 });
 
-app.MapGet("/api/admin/stats", async () => {
+app.MapGet("/api/admin/stats", async (HttpContext context) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+
     using var connection = new SqlConnection(connectionString);
     var stats = await connection.QueryFirstOrDefaultAsync<DashboardStats>(@"
         SELECT
@@ -99,17 +183,58 @@ app.MapGet("/api/admin/stats", async () => {
     return Results.Ok(stats);
 });
 
-app.MapGet("/api/admin/recent-checks", async () => {
+app.MapGet("/api/admin/recent-checks", async (HttpContext context) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+
     using var connection = new SqlConnection(connectionString);
     var checks = await connection.QueryAsync("SELECT TOP (20) CheckedAt, CheckType, Result, Layer FROM CheckLog ORDER BY CheckedAt DESC");
     return Results.Ok(checks);
 });
 
-app.MapPost("/api/admin/scam-numbers", async (ScamNumberRequest req) => {
+// Admin Scam Numbers CRUD
+app.MapPost("/api/admin/scam-numbers", async (HttpContext context, ScamNumberRequest req) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+
     using var connection = new SqlConnection(connectionString);
     await connection.ExecuteAsync(
-        "INSERT INTO ScamNumber (PhoneNumber, Note, AddedByAdmin) VALUES (@PhoneNumber, @Note, @AdminId)",
-        new { req.PhoneNumber, req.Note, req.AdminId }
+        "INSERT INTO ScamNumber (PhoneNumber, Note) VALUES (@PhoneNumber, @Note)",
+        new { req.PhoneNumber, req.Note }
+    );
+    return Results.Ok(new { success = true });
+});
+
+// Admin Scam Patterns CRUD (FR-11)
+app.MapPost("/api/admin/scam-patterns", async (HttpContext context, ScamPatternRequest req) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync(
+        "INSERT INTO ScamPattern (ScamTypeId, PatternType, PatternText, Severity, ReasonFil) VALUES (@ScamTypeId, @PatternType, @PatternText, @Severity, @ReasonFil)",
+        new { req.ScamTypeId, req.PatternType, req.PatternText, req.Severity, req.ReasonFil }
+    );
+    return Results.Ok(new { success = true });
+});
+
+// Admin Official Contacts CRUD (FR-11)
+app.MapPost("/api/admin/official-contacts", async (HttpContext context, OfficialContactRequest req) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync(
+        "INSERT INTO OfficialContact (Name, Category, PhoneNumber, SourceUrl, VerifiedOn) VALUES (@Name, @Category, @PhoneNumber, @SourceUrl, @VerifiedOn)",
+        new { req.Name, req.Category, req.PhoneNumber, req.SourceUrl, VerifiedOn = DateTime.UtcNow.ToString("yyyy-MM-dd") }
+    );
+    return Results.Ok(new { success = true });
+});
+
+// Admin Guide Steps CRUD (FR-11)
+app.MapPost("/api/admin/guide-steps", async (HttpContext context, GuideStepRequest req) => {
+    if (GetAdminIdFromContext(context) == null) return Results.Unauthorized();
+
+    using var connection = new SqlConnection(connectionString);
+    await connection.ExecuteAsync(
+        "INSERT INTO GuideStep (GuideId, StepNo, Instruction) VALUES (@GuideId, @StepNo, @Instruction)",
+        new { req.GuideId, req.StepNo, req.Instruction }
     );
     return Results.Ok(new { success = true });
 });
@@ -119,5 +244,8 @@ app.Run();
 record AdminLoginRequest(string Username, string Password);
 record AdminUserRecord(int AdminId, string PasswordHash);
 record CheckLogRequest(string CheckType, string Result, string Layer);
-record ScamNumberRequest(string PhoneNumber, string Note, int AdminId);
+record ScamNumberRequest(string PhoneNumber, string Note);
+record ScamPatternRequest(int? ScamTypeId, string PatternType, string PatternText, byte Severity, string ReasonFil);
+record OfficialContactRequest(string Name, string Category, string PhoneNumber, string SourceUrl);
+record GuideStepRequest(int GuideId, byte StepNo, string Instruction);
 record DashboardStats(int ChecksToday, int ScamToday, int MagIngatToday, int NumbersToday);

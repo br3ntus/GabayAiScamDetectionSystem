@@ -1,4 +1,4 @@
-// Call screening service inspecting incoming calls against known scam numbers (FR-08).
+// Call screening service providing incoming call warnings without blocking, featuring Huwag Sagutin and I-block actions (FR-08).
 package com.pupbn.gabay.service
 
 import android.app.NotificationChannel
@@ -34,11 +34,9 @@ class CallScreeningServiceImpl : CallScreeningService() {
                     val scamRecord = db.scamDao().getScamNumber(normalized)
 
                     if (scamRecord != null) {
+                        // Warn only: setDisallowCall(false) per instructions
                         val response = CallResponse.Builder()
-                            .setDisallowCall(true)
-                            .setRejectCall(true)
-                            .setSkipCallLog(false)
-                            .setSkipNotification(false)
+                            .setDisallowCall(false)
                             .build()
                         respondToCall(callDetails, response)
 
@@ -82,12 +80,18 @@ class CallScreeningServiceImpl : CallScreeningService() {
         }
         notificationManager.createNotificationChannel(channel)
 
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val mainIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent, PendingIntent.FLAG_IMMUTABLE
+            this, 0, mainIntent, PendingIntent.FLAG_IMMUTABLE
         )
+
+        val dismissIntent = Intent(this, MainActivity::class.java).setAction("com.pupbn.gabay.ACTION_DISMISS")
+        val dismissPendingIntent = PendingIntent.getActivity(this, 1, dismissIntent, PendingIntent.FLAG_IMMUTABLE)
+
+        val blockIntent = Intent(this, MainActivity::class.java).setAction("com.pupbn.gabay.ACTION_BLOCK")
+        val blockPendingIntent = PendingIntent.getActivity(this, 2, blockIntent, PendingIntent.FLAG_IMMUTABLE)
 
         val notification = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
@@ -96,6 +100,8 @@ class CallScreeningServiceImpl : CallScreeningService() {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setContentIntent(pendingIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Huwag Sagutin", dismissPendingIntent)
+            .addAction(android.R.drawable.ic_menu_manage, "I-block", blockPendingIntent)
             .setAutoCancel(true)
             .build()
 
