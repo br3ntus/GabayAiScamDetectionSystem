@@ -1,4 +1,4 @@
-// Main activity of Gabay hosting the Navigation Compose graph and application theme.
+// Main activity of Gabay hosting Navigation Compose, message checking engine, and shared intent handler (FR-01, FR-03).
 package com.pupbn.gabay
 
 import android.content.Intent
@@ -10,17 +10,37 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.pupbn.gabay.data.checker.CheckResult
+import com.pupbn.gabay.data.checker.MessageCheckerEngine
+import com.pupbn.gabay.data.local.GabayDatabase
 import com.pupbn.gabay.ui.screens.*
 import com.pupbn.gabay.ui.theme.GabayTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    private lateinit var checkerEngine: MessageCheckerEngine
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val db = GabayDatabase.getDatabase(applicationContext)
+        checkerEngine = MessageCheckerEngine(db.scamDao())
+
+        // Check if started via ACTION_SEND share intent
+        var sharedText: String? = null
+        if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
+            sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+        }
+
         setContent {
             GabayTheme {
                 Surface(
@@ -28,8 +48,12 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     val navController = rememberNavController()
+                    var checkResultState by remember { mutableStateOf<CheckResult?>(null) }
+                    var isLoading by remember { mutableStateOf(false) }
 
-                    NavHost(navController = navController, startDestination = "home") {
+                    val startDestination = if (!sharedText.isNullOrBlank()) "check_message" else "home"
+
+                    NavHost(navController = navController, startDestination = startDestination) {
                         composable("home") {
                             HomeScreen(
                                 onNavigateToCheckMessage = { navController.navigate("check_message") },
@@ -42,12 +66,30 @@ class MainActivity : ComponentActivity() {
                         }
                         composable("check_message") {
                             CheckMessageScreen(
-                                onBack = { navController.popBackStack() },
-                                onNavigateToResult = { navController.navigate("result") }
+                                initialText = sharedText ?: "",
+                                onBack = {
+                                    sharedText = null
+                                    navController.popBackStack()
+                                },
+                                onRunCheck = { textToEval ->
+                                    isLoading = true
+                                    lifecycleScope.launch {
+                                        val result = withContext(Dispatchers.IO) {
+                                            checkerEngine.checkMessage(textToEval)
+                                        }
+                                        checkResultState = result
+                                        isLoading = false
+                                        navController.navigate("result")
+                                    }
+                                }
                             )
                         }
                         composable("result") {
+                            val res = checkResultState
                             ResultScreen(
+                                label = res?.label ?: "MagIngat",
+                                reason = res?.reason ?: "Suriin nang mabuti ang mensahe.",
+                                note = res?.note,
                                 onBack = { navController.popBackStack("home", inclusive = false) },
                                 onNavigateToReportGuide = { navController.navigate("report_guide") },
                                 onNavigateToBlockGuide = { navController.navigate("block_guide") }
@@ -62,10 +104,10 @@ class MainActivity : ComponentActivity() {
                             OfficialNumbersScreen(
                                 onBack = { navController.popBackStack() },
                                 onCallNumber = { number ->
-                                    val intent = Intent(Intent.ACTION_DIAL).apply {
+                                    val dialIntent = Intent(Intent.ACTION_DIAL).apply {
                                         data = Uri.parse("tel:$number")
                                     }
-                                    startActivity(intent)
+                                    startActivity(dialIntent)
                                 }
                             )
                         }

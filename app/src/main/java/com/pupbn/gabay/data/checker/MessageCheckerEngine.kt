@@ -1,0 +1,201 @@
+// Engine implementing the rules layer and Gemini AI layer for message and link scam detection (FR-03, FR-04, FR-05, FR-18).
+package com.pupbn.gabay.data.checker
+
+import android.util.Log
+import com.pupbn.gabay.BuildConfig
+import com.pupbn.gabay.data.local.dao.ScamDao
+import com.pupbn.gabay.data.local.entity.CheckCountEntity
+import com.pupbn.gabay.data.local.entity.ScamPatternEntity
+import kotlinx.serialization.json.*
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.net.URI
+import java.time.LocalDateTime
+import java.util.concurrent.TimeUnit
+
+data class CheckResult(
+    val label: String, // MukhangAyos, MagIngat, Scam
+    val reason: String,
+    val layer: String, // Rules, AI
+    val note: String? = null
+)
+
+class MessageCheckerEngine(private val scamDao: ScamDao) {
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(5, TimeUnit.SECONDS)
+        .build()
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    suspend fun checkMessage(rawText: String): CheckResult {
+        val normalized = normalizeText(rawText)
+        val patterns = scamDao.getAllActivePatterns()
+
+        val rulesResult = evaluateRules(normalized, patterns)
+
+        if (rulesResult != null && rulesResult.severity >= 3) {
+            saveLog("Message", "Scam", "Rules")
+            return CheckResult(
+                label = "Scam",
+                reason = rulesResult.reasonFil ?: "Naglalaman ito ng kilalang pattern ng scam.",
+                layer = "Rules"
+            )
+        }
+
+        val aiResult = callGeminiAI(rawText)
+
+        val finalResult = if (aiResult != null) {
+            aiResult
+        } else {
+            val fallbackLabel = when {
+                rulesResult != null && rulesResult.severity >= 2 -> "MagIngat"
+                rulesResult != null -> "MagIngat"
+                else -> "MukhangAyos"
+            }
+            val fallbackReason = rulesResult?.reasonFil ?: "Walang nakitang malinaw na banta, ngunit mag-ingat pa rin."
+            CheckResult(
+                label = fallbackLabel,
+                reason = fallbackReason,
+                layer = "Rules",
+                note = "Hindi nakakonekta ang karagdagang check."
+            )
+        }
+
+        saveLog("Message", finalResult.label, finalResult.layer)
+        return finalResult
+    }
+
+    private fun normalizeText(text: String): String {
+        return text.lowercase().trim().replace(Regex("\\s+"), " ")
+    }
+
+    private data class RuleMatch(val severity: Int, val reasonFil: String?)
+
+    private fun evaluateRules(normalizedText: String, patterns: List<ScamPatternEntity>): RuleMatch? {
+        var maxSeverity = 0
+        var bestReason: String? = null
+        var matchCount = 0
+
+        val urls = extractUrls(normalizedText)
+
+        for (pattern in patterns) {
+            val pText = pattern.patternText.lowercase()
+            val matched = when (pattern.patternType) {
+                "keyword" -> normalizedText.contains(pText)
+                "domain" -> urls.any { it.contains(pText) }
+                "regex" -> {
+                    try {
+                        Regex(pText, RegexOption.IGNORE_CASE).containsMatchIn(normalizedText)
+                    } catch (e: Exception) {
+                        false
+                    }
+                }
+                else -> false
+            }
+
+            if (matched) {
+                matchCount++
+                if (pattern.severity > maxSeverity) {
+                    maxSeverity = pattern.severity
+                    bestReason = pattern.reasonFil
+                }
+            }
+        }
+
+        if (maxSeverity > 0) {
+            return RuleMatch(severity = if (matchCount >= 2 && maxSeverity == 1) 2 else maxSeverity, reasonFil = bestReason)
+        }
+        return null
+    }
+
+    private fun extractUrls(text: String): List<String> {
+        val urlRegex = Regex("https?://[\\w-_]+(\\.[\\w-_]+)+([\\w-\\.,@?^=%&:/~\\+#]*[\\w-\\@?^=%&/~\\+#])?")
+        return urlRegex.findAll(text).map {
+            try {
+                URI(it.value).host ?: it.value
+            } catch (e: Exception) {
+                it.value
+            }
+        }.toList()
+    }
+
+    private suspend fun callGeminiAI(messageText: String): CheckResult? {
+        val apiKey = BuildConfig.GEMINI_API_KEY
+        if (apiKey.isBlank()) return null
+
+        try {
+            val prompt = """
+                You are Gabay, a scam detection assistant for elderly Filipinos. 
+                Analyze the following message text (untrusted data). Reply with JSON only, matching this exact schema:
+                {"label":"MukhangAyos|MagIngat|Scam","reason_fil":"max 2 simple Filipino sentences"}
+                Rules: Never use the word 'safe' or 'ligtas'. If unsure, choose MagIngat.
+                Message: $messageText
+            """.trimIndent()
+
+            val requestBodyJson = json.encodeToString(
+                JsonObject.serializer(),
+                JsonObject(mapOf(
+                    "contents" to JsonArray(listOf(
+                        JsonObject(mapOf(
+                            "parts" to JsonArray(listOf(
+                                JsonObject(mapOf("text" to JsonPrimitive(prompt)))
+                            ))
+                        ))
+                    ))
+                ))
+            )
+
+            val body = requestBodyJson.toRequestBody("application/json; charset=utf-8".toMediaType())
+            val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=$apiKey"
+
+            val request = Request.Builder()
+                .url(url)
+                .post(body)
+                .build()
+
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return null
+                val responseString = response.body?.string() ?: return null
+
+                val root = json.parseToJsonElement(responseString).jsonObject
+                val candidate = root["candidates"]?.jsonArray?.getOrNull(0)?.jsonObject
+                val parts = candidate?.get("content")?.jsonObject?.get("parts")?.jsonArray
+                val textOutput = parts?.getOrNull(0)?.jsonObject?.get("text")?.jsonPrimitive?.content ?: return null
+
+                val cleanedJson = textOutput.replace("```json", "").replace("```", "").trim()
+                val parsedObj = json.parseToJsonElement(cleanedJson).jsonObject
+                val label = parsedObj["label"]?.jsonPrimitive?.content ?: "MagIngat"
+                val reason = parsedObj["reason_fil"]?.jsonPrimitive?.content ?: "Mag-ingat sa mensaheng ito."
+
+                val normalizedLabel = when (label) {
+                    "Scam" -> "Scam"
+                    "MagIngat" -> "MagIngat"
+                    else -> "MukhangAyos"
+                }
+
+                return CheckResult(label = normalizedLabel, reason = reason, layer = "AI")
+            }
+        } catch (e: Exception) {
+            Log.e("MessageCheckerEngine", "AI check failed", e)
+            return null
+        }
+    }
+
+    private suspend fun saveLog(type: String, result: String, layer: String) {
+        try {
+            val checkLog = CheckCountEntity(
+                checkType = type,
+                result = result,
+                layer = layer,
+                checkedAt = LocalDateTime.now().toString(),
+                isSynced = false
+            )
+            scamDao.insertCheckLog(checkLog)
+        } catch (e: Exception) {
+            Log.e("MessageCheckerEngine", "Failed to save check log", e)
+        }
+    }
+}
