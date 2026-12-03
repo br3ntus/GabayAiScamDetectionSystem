@@ -38,9 +38,12 @@
 - [x] Admin Web Dashboard in `/backend/wwwroot/admin` with XSS prevention (`textContent`) and edit/deactivate controls
 - [x] App sync manager (`GabaySyncManager`) syncing scam numbers and check logs with backend
 
-## Phase 9: Review & Verification - COMPLETED
-- [x] Dark status bar icons enabled via `SystemBarStyle.light` in `enableEdgeToEdge()`
-- [x] Unit tests added for phone number normalization and JSON extraction
+## Phase 9: XML Interoperability Prep - COMPLETED
+- [x] Enabled ViewBinding in `app/build.gradle.kts`
+- [x] Added Material Components, ConstraintLayout, Navigation fragment/UI, and RecyclerView dependencies
+- [x] Created light-only XML theme (`Theme.GabayXml` extending `Theme.Material3.Light.NoActionBar` with dark status bar icons)
+- [x] Created `colors.xml` (`gabay_blue`, `gabay_yellow`, `gabay_pink`, `gabay_navy`, `gabay_bg`, `gabay_border`) and `dimens.xml` (`text_body`, `button_height`, `card_radius`)
+- [x] Created empty placeholder layout files with `ConstraintLayout` root for all screens (`activity_main.xml`, `fragment_home.xml`, `fragment_check_message.xml`, `fragment_result.xml`, `fragment_check_number.xml`, `fragment_official_numbers.xml`, `fragment_guide.xml`, `fragment_call_alert_setup.xml`, `fragment_incoming_call_alert.xml`, `activity_admin_login.xml`, `activity_admin_dashboard.xml`)
 - [x] Build verification and local commit
 
 ### Requirements Traceability Table
