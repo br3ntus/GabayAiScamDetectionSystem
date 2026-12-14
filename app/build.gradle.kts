@@ -26,7 +26,6 @@ android {
         buildConfigField("String", "GEMINI_API_KEY", "\"${localProps.getProperty("GEMINI_API_KEY", "")}\"")
         buildConfigField("String", "GABAY_API_URL", "\"${localProps.getProperty("GABAY_API_URL", "")}\"")
         buildConfigField("String", "DEBUG_TEST_SCAM_NUMBER", "\"${localProps.getProperty("DEBUG_TEST_SCAM_NUMBER", "")}\"")
-        buildConfigField("String", "DEBUG_TEST_SCAM_NUMBER", "\"${localProps.getProperty("DEBUG_TEST_SCAM_NUMBER", "")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,7 +44,6 @@ android {
     }
     buildFeatures {
         compose = true
-        viewBinding = true
         buildConfig = true
     }
 }
@@ -67,10 +65,6 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.material)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
-    implementation(libs.androidx.recyclerview)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

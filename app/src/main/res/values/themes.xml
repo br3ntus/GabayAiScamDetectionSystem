@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <style name="Theme.Gabay" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/gabay_blue</item>
-        <item name="colorSecondary">@color/gabay_yellow</item>
         <item name="android:windowBackground">@color/gabay_bg</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

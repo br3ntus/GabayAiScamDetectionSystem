@@ -10,7 +10,7 @@
 - [x] Build verification and local commit
 
 ## Phase 2: Data layer (Room) - COMPLETED
-- [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao (version 2 with robust `onCreate` and `onDestructiveMigration` seeding callbacks, plus empty check fallback)
+- [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao
 - [x] First-run database seeding with scam types, sample patterns, 8 fake sample scam numbers (`09000000001` to `09000000008`), official contacts, and detailed report (6 steps) & block (5 steps) guides
 - [x] Build verification and local commit
 
@@ -38,13 +38,8 @@
 - [x] Admin Web Dashboard in `/backend/wwwroot/admin` with XSS prevention (`textContent`) and edit/deactivate controls
 - [x] App sync manager (`GabaySyncManager`) syncing scam numbers and check logs with backend
 
-## Phase 9: XML Interoperability Prep - COMPLETED
-- [x] Enabled ViewBinding in `app/build.gradle.kts`
-- [x] Added Material Components, ConstraintLayout, Navigation fragment/UI, and RecyclerView dependencies
-- [x] Created light-only XML theme (`Theme.GabayXml` extending `Theme.Material3.Light.NoActionBar` with dark status bar icons)
-- [x] Created `colors.xml` (`gabay_blue`, `gabay_yellow`, `gabay_pink`, `gabay_navy`, `gabay_bg`, `gabay_border`) and `dimens.xml` (`text_body`, `button_height`, `card_radius`)
-- [x] Created empty placeholder layout files with `ConstraintLayout` root for all screens (`activity_main.xml`, `fragment_home.xml`, `fragment_check_message.xml`, `fragment_result.xml`, `fragment_check_number.xml`, `fragment_official_numbers.xml`, `fragment_guide.xml`, `fragment_call_alert_setup.xml`, `fragment_incoming_call_alert.xml`, `activity_admin_login.xml`, `activity_admin_dashboard.xml`)
-- [x] Build verification and local commit
+## Phase 9: Review - ROLLED BACK
+- [x] Rolled back: XML migration abandoned, Compose is final.
 
 ### Requirements Traceability Table
 | ID | Requirement | Status | Reason / Implementation |
