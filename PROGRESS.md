@@ -41,6 +41,23 @@
 ## Phase 9: Review - ROLLED BACK
 - [x] Rolled back: XML migration abandoned, Compose is final.
 
+## Phase 10: Wireframe match - COMPLETED
+- [x] Matched all 7 wireframe screens (`Home`, `Check Message`, `Result`, `Check Number`, `Official Numbers`, `Report and Block Guide`, `Call Alert Setup`) against reference PNGs.
+- [x] Replaced solid blue top bar with wireframe headers (Gabay logo + wordmark on Home, circular white back button with navy border + bold navy title on other screens).
+- [x] Aligned Home screen layout (blue rounded hero card, sun icon, 2x2 grid of icon cards, outlined alert setup button).
+- [x] Aligned Result screen state labels to uppercase (`SCAM`, `MAG-INGAT`, `WALANG RECORD`, `MUKHANG AYOS`) with correct vector icons and navy text.
+
+### Phase 10: Wireframe match status
+| Screen | Status | Reason / Deviation |
+|---|---|---|
+| 1. Home | Matched | Hero card, sun icon, 2x2 grid, and alert setup button styled exactly per wireframe |
+| 2. Check Message | Matched | Header row, paste/check inputs, and layout match wireframe |
+| 3. Result | Matched | Uppercase status label, correct icon, navy text on pink/yellow cards, guide buttons |
+| 4. Check Number | Matched | Header row, input field, warning message for Walang Record matching wireframe |
+| 5. Official Numbers | Matched | Filipino category labels (`Bangko`, `E-Wallet`, `Ahensya`), verification badge, Tawag buttons |
+| 6. Report and Block Guide | Matched | Tabbed view (Mag-report / Mag-block), numbered step cards, source URLs, and footer notes |
+| 7. Call Alert Setup | Matched | Header row, explanation copy, and permission request button |
+
 ### Requirements Traceability Table
 | ID | Requirement | Status | Reason / Implementation |
 |---|---|---|---|
@@ -55,7 +72,7 @@
 | FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database with Filipino categories |
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
 | FR-11 | Admin dashboard CRUD | Partial | Implemented in backend and admin dashboard; awaiting end-to-end deployment verification |
-| FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes (greeting, big primary button, 2x2 grid, outlined setup button) |
+| FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes (hero card, 2x2 grid, outlined setup button) |
 | FR-13 | Report guide steps | Partial | Seeded with exact 6 steps and news source URL; marked Partial until verified in the real eGovPH app |
 | FR-14 | Official source verification | Partial | Schema and verified status implemented; formal external source audit pending |
 | FR-15 | Block guide steps | Partial | Seeded with exact 5 steps; marked Partial until verified on target devices |

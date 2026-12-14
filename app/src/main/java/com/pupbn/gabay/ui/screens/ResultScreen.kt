@@ -1,18 +1,16 @@
-// Screen showing scam check results with specific icon and text label (Scam, MagIngat, MukhangAyos, WalangRecord) and navy text on pink/yellow cards (FR-03, FR-04, FR-05, FR-06, NFR-03).
+// Screen showing scam check results with specific vector icon and uppercase text label (SCAM, MAG-INGAT, MUKHANG AYOS, WALANG RECORD) and navy text on pink/yellow cards (FR-03, FR-04, FR-05, FR-06, NFR-03).
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pupbn.gabay.R
 import com.pupbn.gabay.ui.components.GabayScaffold
 import com.pupbn.gabay.ui.theme.GabayAlertPink
 import com.pupbn.gabay.ui.theme.GabayPrimaryBlue
@@ -31,30 +29,30 @@ fun ResultScreen(
     val statusColor: Color
     val statusText: String
     val textColor: Color
-    val icon = when (label) {
+    val iconRes = when (label) {
         "Scam" -> {
             statusColor = GabayAlertPink
             statusText = "SCAM"
             textColor = GabayTextNavy
-            Icons.Default.Close
+            R.drawable.ic_cancel
         }
         "MagIngat" -> {
             statusColor = GabaySupportYellow
             statusText = "MAG-INGAT"
             textColor = GabayTextNavy
-            Icons.Default.Info
+            R.drawable.ic_warning
         }
         "WalangRecord" -> {
             statusColor = GabaySupportYellow
             statusText = "WALANG RECORD"
             textColor = GabayTextNavy
-            Icons.Default.Info
+            R.drawable.ic_warning
         }
         else -> {
             statusColor = GabayPrimaryBlue
             statusText = "MUKHANG AYOS"
             textColor = Color.White
-            Icons.Default.Check
+            R.drawable.ic_check_circle
         }
     }
 
@@ -78,11 +76,25 @@ fun ResultScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Icon(imageVector = icon, contentDescription = null, tint = textColor, modifier = Modifier.size(48.dp))
+                    Icon(
+                        painter = painterResource(id = iconRes),
+                        contentDescription = null,
+                        tint = textColor,
+                        modifier = Modifier.size(48.dp)
+                    )
                     Column {
-                        Text(text = statusText, fontSize = 24.sp, color = textColor, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        Text(
+                            text = statusText.uppercase(),
+                            fontSize = 24.sp,
+                            color = textColor,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = reason, fontSize = 20.sp, color = textColor)
+                        Text(
+                            text = reason,
+                            fontSize = 20.sp,
+                            color = textColor
+                        )
                     }
                 }
             }
