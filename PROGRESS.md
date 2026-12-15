@@ -1,62 +1,32 @@
 <!-- Tracks progress, completed tasks, and architectural decisions for the Gabay Android app prototype. -->
 # Gabay Progress Log
 
-## Phase 1: Foundation and Home - COMPLETED
-- [x] Defined Gabay color palette in Color.kt
-- [x] Updated typography for 20sp body text (NFR-01)
-- [x] Added Navigation Compose dependency
-- [x] Created Navigation routes and placeholder screens for all user flows
-- [x] Implemented Home screen with 5 large buttons matching wireframes and FR-12
-- [x] Build verification and local commit
+## Phase 1 to Phase 9 - COMPLETED / ROLLED BACK
+- [x] Foundation, Room database, message/number checkers, call screening, backend, and XML interoperability prep (rolled back to Compose final).
 
-## Phase 2: Data layer (Room) - COMPLETED
-- [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao
-- [x] First-run database seeding with scam types, sample patterns, 8 fake sample scam numbers (`09000000001` to `09000000008`), official contacts, and detailed report (6 steps) & block (5 steps) guides
-- [x] Build verification and local commit
+## Phase 11: Gabay UI v2 Implementation - COMPLETED
+- [x] Created shared design system components in `GabayComponents.kt` (`GabayButton`, `HeroCtaButton`, `GabayCard`, `ScreenHeader`, `StatusCard`, `NumberedStepRow`, `CategoryChip`).
+- [x] Implemented exact UI v2 styling across all screens:
+  - **Home**: `HomeScreen.kt` with logo + "Gabay" header, blue hero card (`RoundedCornerShape(28.dp)`) with sun mascot (`ic_sun`), `HeroCtaButton`, "Iba pang tulong" heading, 2x2 grid of 150dp white cards with 58dp solid circular icon badges, and outline settings button.
+  - **Check Message**: `CheckMessageScreen.kt` with "I-check ang Mensahe" header, sharing guide steps `GabayCard`, paste text field (`24.sp`), and Paste / Check buttons.
+  - **Check Number**: `CheckNumberScreen.kt` with "I-check ang Numero" header, "Isulat ang numero" label, phone input field, check button, `StatusCard` for Scam/WalangRecord, and official numbers link button.
+  - **Result**: `ResultScreen.kt` with "Resulta" header, `StatusCard` with uppercase labels (`SCAM`, `MAG-INGAT`, `WALANG RECORD`, `MUKHANG AYOS`) and custom vector icons, muted reminder, yellow "Paano Mag-report" button, and outline "Paano Mag-block" button.
+  - **Official Numbers**: `OfficialNumbersScreen.kt` with "Mga Opisyal na Numero" header, `GabayCard` per contact with Filipino `CategoryChip` (`Bangko`, `E-Wallet`, `Ahensya`), verification notes, and 104dp wide "Tawag" button with phone icon.
+  - **Guide**: `GuideScreen.kt` with "Report at Block" header, weight(1f) toggle buttons ("Mag-report" / "Mag-block"), `NumberedStepRow`s, and plain muted footer note.
+  - **Call Setup**: `CallAlertSetupScreen.kt` with "Babala sa Tawag" header, explanation card, "Paano i-on" steps card, "I-on ang Babala" button, "Mamaya na lang" button, and muted note.
+- [x] Build verification, unit tests passed (`3 passed`), and local commit.
 
-## Phase 3: Message checker (FR-01 to FR-06) - COMPLETED
-- [x] Received shared text (`ACTION_SEND`) and paste input support (FR-01, FR-02)
-- [x] Rules engine and Gemini AI layer integration with constant `gemini-3.5-flash-lite`, `x-goog-api-key` header, system instructions, delimiters, and strict `MagIngat` fallback (FR-03, FR-04, FR-05)
-- [x] Result screen with status color, icon, reason, limit reminder, and guide links (NFR-03, FR-06)
-- [x] Saved check log without storing message text (FR-18)
-- [x] Build verification and local commit
-
-## Phase 4: Number checker, official numbers, guides (FR-07, FR-09, FR-10, FR-13, FR-15) - COMPLETED
-- [x] Phone number normalization and scam database lookup with "Walang Record" warning (FR-07)
-- [x] Official contacts list with Filipino category labels (`Bangko`, `E-Wallet`, `Ahensya`), verification labels, and one-tap `ACTION_DIAL` call button (FR-09, FR-10)
-- [x] Tabbed Report and Block guide screen with correct initial tab routing (`initialGuideType`) and numbered cards supporting offline usage (FR-13, FR-15, NFR-07)
-- [x] Build verification and local commit
-
-## Phase 5: Call alert (FR-08, FR-19) - COMPLETED
-- [x] Call Alert Setup screen requesting RoleManager call screening role and notification permissions (FR-19)
-- [x] CallScreeningService implementation providing warnings (`setDisallowCall(false)`) with notification actions ("Huwag Sagutin", "I-block") opening Block guide, integrating `BuildConfig.DEBUG_TEST_SCAM_NUMBER` (FR-08)
-- [x] Build verification and local commit
-
-## Phase 6-8: Backend, Admin Dashboard, and App Sync - COMPLETED
-- [x] ASP.NET Core Minimal API in `/backend` with SQL Server Express & Dapper, strict JWT enforcement (min 32 chars), rate limiting, input validation, and full CRUD (PUT & DELETE soft delete) for ScamNumber, ScamPattern, OfficialContact, and GuideStep (FR-11)
-- [x] Admin login with bcrypt (`BCrypt.Net-Next`) and secure `--create-admin` validation
-- [x] Admin Web Dashboard in `/backend/wwwroot/admin` with XSS prevention (`textContent`) and edit/deactivate controls
-- [x] App sync manager (`GabaySyncManager`) syncing scam numbers and check logs with backend
-
-## Phase 9: Review - ROLLED BACK
-- [x] Rolled back: XML migration abandoned, Compose is final.
-
-## Phase 10: Wireframe match - COMPLETED
-- [x] Matched all 7 wireframe screens (`Home`, `Check Message`, `Result`, `Check Number`, `Official Numbers`, `Report and Block Guide`, `Call Alert Setup`) against reference PNGs.
-- [x] Replaced solid blue top bar with wireframe headers (Gabay logo + wordmark on Home, circular white back button with navy border + bold navy title on other screens).
-- [x] Aligned Home screen layout (blue rounded hero card, sun icon, 2x2 grid of icon cards, outlined alert setup button).
-- [x] Aligned Result screen state labels to uppercase (`SCAM`, `MAG-INGAT`, `WALANG RECORD`, `MUKHANG AYOS`) with correct vector icons and navy text.
-
-### Phase 10: Wireframe match status
-| Screen | Status | Reason / Deviation |
-|---|---|---|
-| 1. Home | Matched | Hero card, sun icon, 2x2 grid, and alert setup button styled exactly per wireframe |
-| 2. Check Message | Matched | Header row, paste/check inputs, and layout match wireframe |
-| 3. Result | Matched | Uppercase status label, correct icon, navy text on pink/yellow cards, guide buttons |
-| 4. Check Number | Matched | Header row, input field, warning message for Walang Record matching wireframe |
-| 5. Official Numbers | Matched | Filipino category labels (`Bangko`, `E-Wallet`, `Ahensya`), verification badge, Tawag buttons |
-| 6. Report and Block Guide | Matched | Tabbed view (Mag-report / Mag-block), numbered step cards, source URLs, and footer notes |
-| 7. Call Alert Setup | Matched | Header row, explanation copy, and permission request button |
+### Wireframe & UI v2 Match Verification Status
+| Screen | Status | File and Lines | Applied Values & Specifications |
+|---|---|---|---|
+| 1. Shared Components | Matched | `GabayComponents.kt` (lines 1-285) | `GabayButton` (min 64dp, 20dp radius, 3dp border, 22sp bold), `HeroCtaButton` (72dp, 36dp radius, arrow icon), `GabayCard` (white bg, 3dp #C9D3EE stroke, 24dp radius, 18dp padding), `ScreenHeader` (56dp circle back button, 28sp bold navy title), `StatusCard` (56dp navy circle icon, uppercase labels, 20sp reason), `NumberedStepRow` (44dp yellow circle badge with number, 20sp text), `CategoryChip` (yellow bg, 2dp navy border, 12dp radius, 20sp bold). |
+| 2. Home | Matched | `HomeScreen.kt` (lines 1-196) | Header logo (28dp) + "Gabay" (30sp bold), blue hero card (28dp radius, 32sp bold title, sun icon 76x71dp, `HeroCtaButton`), "Iba pang tulong" heading, 2x2 grid of 150dp cards with 58dp solid circles, and outline setting button. |
+| 3. Check Message | Matched | `CheckMessageScreen.kt` (lines 1-118) | Header "I-check ang Mensahe", sharing `GabayCard` with 3 `NumberedStepRow`s, paste text field (24sp text), and Paste / Check buttons. |
+| 4. Check Number | Matched | `CheckNumberScreen.kt` (lines 1-135) | Header "I-check ang Numero", "Isulat ang numero" label (22sp bold), phone input field, check button, `StatusCard`, and official numbers outline button. |
+| 5. Result | Matched | `ResultScreen.kt` (lines 1-96) | Header "Resulta", `StatusCard` with uppercase status and vector icon, muted reminder (20sp), yellow report button, and outline block button. |
+| 6. Official Numbers | Matched | `OfficialNumbersScreen.kt` (lines 1-140) | Header "Mga Opisyal na Numero", `GabayCard` per contact with Filipino `CategoryChip`, unverified text, and 104dp wide "Tawag" button with phone icon. |
+| 7. Guide | Matched | `GuideScreen.kt` (lines 1-105) | Header "Report at Block", two weight(1f) toggle buttons ("Mag-report" / "Mag-block"), `NumberedStepRow`s, and plain muted footer text. |
+| 8. Call Setup | Matched | `CallAlertSetupScreen.kt` (lines 1-145) | Header "Babala sa Tawag", explanation card, "Paano i-on" card, "I-on ang Babala" button, "Mamaya na lang" button, and muted footer note. |
 
 ### Requirements Traceability Table
 | ID | Requirement | Status | Reason / Implementation |
@@ -72,7 +42,7 @@
 | FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database with Filipino categories |
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
 | FR-11 | Admin dashboard CRUD | Partial | Implemented in backend and admin dashboard; awaiting end-to-end deployment verification |
-| FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes (hero card, 2x2 grid, outlined setup button) |
+| FR-12 | Home screen with 5 entries | Done | HomeScreen matching Gabay UI v2 spec (hero card, 2x2 grid, outlined setup button) |
 | FR-13 | Report guide steps | Partial | Seeded with exact 6 steps and news source URL; marked Partial until verified in the real eGovPH app |
 | FR-14 | Official source verification | Partial | Schema and verified status implemented; formal external source audit pending |
 | FR-15 | Block guide steps | Partial | Seeded with exact 5 steps; marked Partial until verified on target devices |
@@ -80,9 +50,9 @@
 | FR-17 | Admin login | Done | Secure authentication with bcrypt and strict JWT |
 | FR-18 | Check counts only, no message text | Done | CheckLog table stores counts/results only |
 | FR-19 | Call alert setup prompt | Partial | CallAlertSetupScreen prompts user; requires OS role grant |
-| NFR-01| Body text 20sp+, tap target 56dp+ | Done | Enforced in Type.kt and button heights |
+| NFR-01| Body text 20sp+, tap target 56dp+ | Done | Enforced across all components and buttons ($\ge 20\text{sp}$ body, $\ge 64\text{dp}$ buttons) |
 | NFR-02| One main action, <= 3 taps | Done | Clean navigation hierarchy |
-| NFR-03| Color + text label + icon | Done | ResultScreen combines color, text, and icon |
+| NFR-03| Color + text label + icon | Done | ResultScreen and StatusCard combine color, text label, and vector icon |
 | NFR-04| No "safe" or "ligtas" used | Done | Uses "Mukhang Ayos" |
 | NFR-05| Data Privacy Act (RA 10173) | Done | No elderly sign-up, no stored message text |
 | NFR-06| Response within 5 seconds | Done | Timeout configured in OkHttp |

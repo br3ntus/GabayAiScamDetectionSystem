@@ -1,4 +1,4 @@
-// Home screen matching Home.png wireframe layout with blue hero card, sun icon, 2x2 grid of icon cards, and alert setup button.
+// Home screen matching Gabay UI v2 spec with hero card, sun icon, 2x2 grid of icon tiles, and alert setup button.
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -22,12 +22,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pupbn.gabay.R
-import com.pupbn.gabay.ui.components.GabayScaffold
-import com.pupbn.gabay.ui.theme.GabayAlertPink
-import com.pupbn.gabay.ui.theme.GabayBorderBlue
-import com.pupbn.gabay.ui.theme.GabayPrimaryBlue
-import com.pupbn.gabay.ui.theme.GabaySupportYellow
-import com.pupbn.gabay.ui.theme.GabayTextNavy
+import com.pupbn.gabay.ui.components.*
+import com.pupbn.gabay.ui.theme.*
 
 @Composable
 fun HomeScreen(
@@ -40,75 +36,84 @@ fun HomeScreen(
 ) {
     val scrollState = rememberScrollState()
 
-    GabayScaffold(isHome = true) { paddingValues ->
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.systemBars),
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(GabayBackgroundBlue)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.gabay_logo_blue),
+                    contentDescription = "Gabay Logo",
+                    modifier = Modifier.size(28.dp)
+                )
+                Text(
+                    text = "Gabay",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GabayTextNavy
+                )
+            }
+        },
+        containerColor = GabayBackgroundBlue
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(scrollState)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Blue rounded hero card for checking messages/links
-            Surface(
-                onClick = onNavigateToCheckMessage,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                color = GabayPrimaryBlue
+            // Hero card
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(GabayPrimaryBlue)
+                    .padding(22.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(end = 60.dp), // space for sun mascot
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Magandang araw!",
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_sun),
-                            contentDescription = "Araw",
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
+                    Text(
+                        text = "Magandang araw!",
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
 
                     Text(
-                        text = "May natanggap ka bang kahina-hinalang mensahe o link? I-check natin.",
+                        text = "May natanggap ka bang kahina-hinalang mensahe o link?",
                         fontSize = 20.sp,
                         color = Color.White,
                         lineHeight = 28.sp
                     )
 
-                    Row(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Color.White)
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "I-check ang Mensahe o Link",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = GabayPrimaryBlue
-                        )
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_arrow_forward),
-                            contentDescription = null,
-                            tint = GabayPrimaryBlue,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    HeroCtaButton(
+                        text = "I-check ang Mensahe o Link",
+                        onClick = onNavigateToCheckMessage
+                    )
                 }
+
+                Image(
+                    painter = painterResource(id = R.drawable.ic_sun),
+                    contentDescription = "Sun mascot",
+                    modifier = Modifier
+                        .size(76.dp, 71.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 4.dp, y = (-4).dp)
+                )
             }
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -120,7 +125,7 @@ fun HomeScreen(
                 color = GabayTextNavy
             )
 
-            // 2x2 grid of icon cards
+            // 2x2 grid
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -129,21 +134,19 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // 1. I-check ang Numero
-                    HomeGridCard(
+                    HomeTile(
                         title = "I-check ang Numero",
                         iconRes = R.drawable.ic_call,
-                        iconTint = GabayPrimaryBlue,
+                        circleBg = GabayPrimaryBlue,
+                        iconTint = Color.White,
                         onClick = onNavigateToCheckNumber,
                         modifier = Modifier.weight(1f)
                     )
-                    // 2. Mga Opisyal na Numero (yellow background)
-                    HomeGridCard(
+                    HomeTile(
                         title = "Mga Opisyal na Numero",
                         iconRes = R.drawable.ic_list_alt,
+                        circleBg = GabaySupportYellow,
                         iconTint = GabayTextNavy,
-                        cardBg = GabaySupportYellow,
-                        textColor = GabayTextNavy,
                         onClick = onNavigateToOfficialNumbers,
                         modifier = Modifier.weight(1f)
                     )
@@ -152,43 +155,33 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // 3. Paano Mag-report ng Scam
-                    HomeGridCard(
+                    HomeTile(
                         title = "Paano Mag-report ng Scam",
                         iconRes = R.drawable.ic_warning,
-                        iconTint = GabayAlertPink,
+                        circleBg = GabayAlertPink,
+                        iconTint = GabayTextNavy,
                         onClick = onNavigateToReportGuide,
                         modifier = Modifier.weight(1f)
                     )
-                    // 4. Paano Mag-block ng Numero
-                    HomeGridCard(
+                    HomeTile(
                         title = "Paano Mag-block ng Numero",
                         iconRes = R.drawable.ic_block,
-                        iconTint = GabayTextNavy,
+                        circleBg = GabayTextNavy,
+                        iconTint = Color.White,
                         onClick = onNavigateToBlockGuide,
                         modifier = Modifier.weight(1f)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-            // Setting ng Tawag at Alerto outlined button
-            OutlinedButton(
+            GabayButton(
+                variant = ButtonVariant.Outline,
+                text = "Setting ng Tawag at Alerto",
                 onClick = onNavigateToCallAlertSetup,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(2.dp, GabayTextNavy)
-            ) {
-                Text(
-                    text = "Setting ng Tawag at Alerto",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = GabayTextNavy
-                )
-            }
+                modifier = Modifier.height(56.dp)
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -196,50 +189,51 @@ fun HomeScreen(
 }
 
 @Composable
-fun HomeGridCard(
+fun HomeTile(
     title: String,
     iconRes: Int,
+    circleBg: Color,
     iconTint: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    cardBg: Color = Color.White,
-    textColor: Color = GabayTextNavy
+    modifier: Modifier = Modifier
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 150.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = cardBg,
-        border = if (cardBg == Color.White) BorderStroke(2.dp, GabayBorderBlue) else null
+            .height(150.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = Color.White,
+        border = BorderStroke(3.dp, GabayBorderBlue)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.Start,
+                .padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(58.dp)
                     .clip(CircleShape)
-                    .background(if (cardBg == Color.White) GabayBorderBlue.copy(alpha = 0.3f) else Color.White.copy(alpha = 0.3f)),
+                    .background(circleBg)
+                    .border(3.dp, GabayTextNavy, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = iconRes),
                     contentDescription = null,
                     tint = iconTint,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(32.dp)
                 )
             }
             Text(
                 text = title,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = textColor,
+                color = GabayTextNavy,
+                textAlign = TextAlign.Center,
                 lineHeight = 24.sp
             )
         }
