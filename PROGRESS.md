@@ -1,32 +1,14 @@
 <!-- Tracks progress, completed tasks, and architectural decisions for the Gabay Android app prototype. -->
 # Gabay Progress Log
 
-## Phase 1 to Phase 9 - COMPLETED / ROLLED BACK
-- [x] Foundation, Room database, message/number checkers, call screening, backend, and XML interoperability prep (rolled back to Compose final).
+## Phase 1 to Phase 10 - COMPLETED
+- [x] Foundation, Room database, message/number checkers, call screening, backend, XML prep & rollback, and wireframe matching.
 
-## Phase 11: Gabay UI v2 Implementation - COMPLETED
-- [x] Created shared design system components in `GabayComponents.kt` (`GabayButton`, `HeroCtaButton`, `GabayCard`, `ScreenHeader`, `StatusCard`, `NumberedStepRow`, `CategoryChip`).
-- [x] Implemented exact UI v2 styling across all screens:
-  - **Home**: `HomeScreen.kt` with logo + "Gabay" header, blue hero card (`RoundedCornerShape(28.dp)`) with sun mascot (`ic_sun`), `HeroCtaButton`, "Iba pang tulong" heading, 2x2 grid of 150dp white cards with 58dp solid circular icon badges, and outline settings button.
-  - **Check Message**: `CheckMessageScreen.kt` with "I-check ang Mensahe" header, sharing guide steps `GabayCard`, paste text field (`24.sp`), and Paste / Check buttons.
-  - **Check Number**: `CheckNumberScreen.kt` with "I-check ang Numero" header, "Isulat ang numero" label, phone input field, check button, `StatusCard` for Scam/WalangRecord, and official numbers link button.
-  - **Result**: `ResultScreen.kt` with "Resulta" header, `StatusCard` with uppercase labels (`SCAM`, `MAG-INGAT`, `WALANG RECORD`, `MUKHANG AYOS`) and custom vector icons, muted reminder, yellow "Paano Mag-report" button, and outline "Paano Mag-block" button.
-  - **Official Numbers**: `OfficialNumbersScreen.kt` with "Mga Opisyal na Numero" header, `GabayCard` per contact with Filipino `CategoryChip` (`Bangko`, `E-Wallet`, `Ahensya`), verification notes, and 104dp wide "Tawag" button with phone icon.
-  - **Guide**: `GuideScreen.kt` with "Report at Block" header, weight(1f) toggle buttons ("Mag-report" / "Mag-block"), `NumberedStepRow`s, and plain muted footer note.
-  - **Call Setup**: `CallAlertSetupScreen.kt` with "Babala sa Tawag" header, explanation card, "Paano i-on" steps card, "I-on ang Babala" button, "Mamaya na lang" button, and muted note.
-- [x] Build verification, unit tests passed (`3 passed`), and local commit.
-
-### Wireframe & UI v2 Match Verification Status
-| Screen | Status | File and Lines | Applied Values & Specifications |
-|---|---|---|---|
-| 1. Shared Components | Matched | `GabayComponents.kt` (lines 1-285) | `GabayButton` (min 64dp, 20dp radius, 3dp border, 22sp bold), `HeroCtaButton` (72dp, 36dp radius, arrow icon), `GabayCard` (white bg, 3dp #C9D3EE stroke, 24dp radius, 18dp padding), `ScreenHeader` (56dp circle back button, 28sp bold navy title), `StatusCard` (56dp navy circle icon, uppercase labels, 20sp reason), `NumberedStepRow` (44dp yellow circle badge with number, 20sp text), `CategoryChip` (yellow bg, 2dp navy border, 12dp radius, 20sp bold). |
-| 2. Home | Matched | `HomeScreen.kt` (lines 1-196) | Header logo (28dp) + "Gabay" (30sp bold), blue hero card (28dp radius, 32sp bold title, sun icon 76x71dp, `HeroCtaButton`), "Iba pang tulong" heading, 2x2 grid of 150dp cards with 58dp solid circles, and outline setting button. |
-| 3. Check Message | Matched | `CheckMessageScreen.kt` (lines 1-118) | Header "I-check ang Mensahe", sharing `GabayCard` with 3 `NumberedStepRow`s, paste text field (24sp text), and Paste / Check buttons. |
-| 4. Check Number | Matched | `CheckNumberScreen.kt` (lines 1-135) | Header "I-check ang Numero", "Isulat ang numero" label (22sp bold), phone input field, check button, `StatusCard`, and official numbers outline button. |
-| 5. Result | Matched | `ResultScreen.kt` (lines 1-96) | Header "Resulta", `StatusCard` with uppercase status and vector icon, muted reminder (20sp), yellow report button, and outline block button. |
-| 6. Official Numbers | Matched | `OfficialNumbersScreen.kt` (lines 1-140) | Header "Mga Opisyal na Numero", `GabayCard` per contact with Filipino `CategoryChip`, unverified text, and 104dp wide "Tawag" button with phone icon. |
-| 7. Guide | Matched | `GuideScreen.kt` (lines 1-105) | Header "Report at Block", two weight(1f) toggle buttons ("Mag-report" / "Mag-block"), `NumberedStepRow`s, and plain muted footer text. |
-| 8. Call Setup | Matched | `CallAlertSetupScreen.kt` (lines 1-145) | Header "Babala sa Tawag", explanation card, "Paano i-on" card, "I-on ang Babala" button, "Mamaya na lang" button, and muted footer note. |
+## Phase 11: UI v2 Bug Fixes - COMPLETED
+- [x] **StatusCard state normalization**: Updated `StatusCard` in `GabayComponents.kt` to normalize state keys (`.lowercase().replace(Regex("[\\s-]"), "")`) supporting variants like "WalangRecord", "WALANG RECORD", and "walang-record". Mapped unknown keys strictly to `MAG-INGAT` (yellow, `!` icon) rather than `MUKHANG AYOS`. Added unit tests for all 4 states plus unknown keys in `GabayUnitTests.kt`.
+- [x] **Official Numbers Tawag button**: Updated `OfficialNumbersScreen.kt` with `defaultMinSize(minWidth = 132.dp)`, height `64.dp`, horizontal content padding, single-line non-wrapping text (`22.sp` Bold), and 24.dp call icon. Ensured the contact card's left column uses `weight(1f)` to prevent pushing the button out.
+- [x] **ScreenHeader horizontal padding**: Updated `ScreenHeader` in `GabayComponents.kt` with `padding(horizontal = 20.dp)` so the 56dp back circle is fully visible with 20dp of space on the left across all 5 using screens.
+- [x] Build verification, unit tests passed (`4 passed`), and local commit.
 
 ### Requirements Traceability Table
 | ID | Requirement | Status | Reason / Implementation |

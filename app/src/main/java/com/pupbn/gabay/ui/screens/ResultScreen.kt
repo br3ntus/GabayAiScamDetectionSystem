@@ -41,7 +41,7 @@ fun ResultScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             StatusCard(
-                label = label,
+                state = label,
                 reason = reason
             )
 

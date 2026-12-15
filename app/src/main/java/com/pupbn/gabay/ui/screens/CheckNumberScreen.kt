@@ -112,7 +112,7 @@ fun CheckNumberScreen(
             resultLabel?.let { label ->
                 Spacer(modifier = Modifier.height(4.dp))
                 StatusCard(
-                    label = label,
+                    state = label,
                     reason = resultReason ?: ""
                 )
 

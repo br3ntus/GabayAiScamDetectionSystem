@@ -1,4 +1,4 @@
-// Shared Gabay UI v2 design system components (buttons, cards, headers, status cards, step rows, chips).
+// Shared Gabay UI v2 design system components (buttons, cards, headers, status cards with state normalization, step rows, chips).
 package com.pupbn.gabay.ui.components
 
 import androidx.compose.foundation.BorderStroke
@@ -139,7 +139,7 @@ fun ScreenHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -173,14 +173,16 @@ fun ScreenHeader(
 
 @Composable
 fun StatusCard(
-    label: String,
+    state: String,
     reason: String
 ) {
-    val (statusColor, textColor, iconRes, labelSize) = when (label.uppercase()) {
-        "SCAM" -> Quad(GabayAlertPink, GabayTextNavy, R.drawable.ic_cancel, 36.sp)
-        "MAG-INGAT" -> Quad(GabaySupportYellow, GabayTextNavy, R.drawable.ic_warning, 36.sp)
-        "WALANG RECORD" -> Quad(GabaySupportYellow, GabayTextNavy, R.drawable.ic_warning, 28.sp)
-        else -> Quad(GabayPrimaryBlue, Color.White, R.drawable.ic_check_circle, 36.sp)
+    val normalized = state.lowercase().replace(Regex("[\\s-]"), "")
+    val (statusColor, textColor, iconRes, labelText, labelSize) = when (normalized) {
+        "scam" -> Quad5(GabayAlertPink, GabayTextNavy, R.drawable.ic_cancel, "SCAM", 36.sp)
+        "magingat" -> Quad5(GabaySupportYellow, GabayTextNavy, R.drawable.ic_warning, "MAG-INGAT", 36.sp)
+        "walangrecord" -> Quad5(GabaySupportYellow, GabayTextNavy, R.drawable.ic_warning, "WALANG RECORD", 28.sp)
+        "mukhangayos" -> Quad5(GabayPrimaryBlue, Color.White, R.drawable.ic_check_circle, "MUKHANG AYOS", 36.sp)
+        else -> Quad5(GabaySupportYellow, GabayTextNavy, R.drawable.ic_warning, "MAG-INGAT", 36.sp)
     }
 
     Surface(
@@ -215,7 +217,7 @@ fun StatusCard(
                     )
                 }
                 Text(
-                    text = label.uppercase(),
+                    text = labelText,
                     fontSize = labelSize,
                     fontWeight = FontWeight.Bold,
                     color = textColor
@@ -287,4 +289,4 @@ fun CategoryChip(text: String) {
     }
 }
 
-data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+data class Quad5<A, B, C, D, E>(val first: A, val second: B, val third: C, val fourth: D, val fifth: E)

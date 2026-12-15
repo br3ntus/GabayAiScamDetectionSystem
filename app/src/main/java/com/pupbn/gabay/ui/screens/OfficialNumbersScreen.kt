@@ -1,4 +1,4 @@
-// Official Numbers screen matching Gabay UI v2 spec with CategoryChip, contact details, and 104dp wide Tawag button with phone icon.
+// Official Numbers screen matching Gabay UI v2 spec with CategoryChip, contact details, and robust 132dp min-width Tawag button with 24dp phone icon and no wrapping.
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -102,13 +102,14 @@ fun OfficialNumbersScreen(
                         Button(
                             onClick = { onCallNumber(contact.phoneNumber) },
                             modifier = Modifier
-                                .width(104.dp)
-                                .height(56.dp),
+                                .defaultMinSize(minWidth = 132.dp)
+                                .height(64.dp),
                             shape = RoundedCornerShape(20.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = GabayPrimaryBlue,
                                 contentColor = Color.White
                             ),
+                            contentPadding = PaddingValues(horizontal = 12.dp),
                             border = BorderStroke(3.dp, GabayTextNavy)
                         ) {
                             Row(
@@ -119,12 +120,14 @@ fun OfficialNumbersScreen(
                                     painter = painterResource(id = R.drawable.ic_call),
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(24.dp)
                                 )
                                 Text(
                                     text = "Tawag",
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -132,7 +135,7 @@ fun OfficialNumbersScreen(
                 }
             }
 
-Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
