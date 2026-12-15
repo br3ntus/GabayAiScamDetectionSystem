@@ -118,7 +118,8 @@ class MainActivity : ComponentActivity() {
                         }
                         composable("check_number") {
                             CheckNumberScreen(
-                                onBack = { navController.popBackStack() }
+                                onBack = { navController.popBackStack() },
+                                onNavigateToOfficialNumbers = { navController.navigate("official_numbers") }
                             )
                         }
                         composable("official_numbers") {

@@ -1,47 +1,14 @@
 <!-- Tracks progress, completed tasks, and architectural decisions for the Gabay Android app prototype. -->
 # Gabay Progress Log
 
-## Phase 1: Foundation and Home - COMPLETED
-- [x] Defined Gabay color palette in Color.kt
-- [x] Updated typography for 20sp body text (NFR-01)
-- [x] Added Navigation Compose dependency
-- [x] Created Navigation routes and placeholder screens for all user flows
-- [x] Implemented Home screen with 5 large buttons matching wireframes and FR-12
-- [x] Build verification and local commit
+## Phase 1 to Phase 10 - COMPLETED
+- [x] Foundation, Room database, message/number checkers, call screening, backend, XML prep & rollback, and wireframe matching.
 
-## Phase 2: Data layer (Room) - COMPLETED
-- [x] Adapted `Gabay_Database.sql` to Room entities and ScamDao (version 2 with robust `onCreate` and `onDestructiveMigration` seeding callbacks, plus empty check fallback)
-- [x] First-run database seeding with scam types, sample patterns, 8 fake sample scam numbers (`09000000001` to `09000000008`), official contacts, and detailed report (6 steps) & block (5 steps) guides
-- [x] Build verification and local commit
-
-## Phase 3: Message checker (FR-01 to FR-06) - COMPLETED
-- [x] Received shared text (`ACTION_SEND`) and paste input support (FR-01, FR-02)
-- [x] Rules engine and Gemini AI layer integration with constant `gemini-3.5-flash-lite`, `x-goog-api-key` header, system instructions, delimiters, and strict `MagIngat` fallback (FR-03, FR-04, FR-05)
-- [x] Result screen with status color, icon, reason, limit reminder, and guide links (NFR-03, FR-06)
-- [x] Saved check log without storing message text (FR-18)
-- [x] Build verification and local commit
-
-## Phase 4: Number checker, official numbers, guides (FR-07, FR-09, FR-10, FR-13, FR-15) - COMPLETED
-- [x] Phone number normalization and scam database lookup with "Walang Record" warning (FR-07)
-- [x] Official contacts list with Filipino category labels (`Bangko`, `E-Wallet`, `Ahensya`), verification labels, and one-tap `ACTION_DIAL` call button (FR-09, FR-10)
-- [x] Tabbed Report and Block guide screen with correct initial tab routing (`initialGuideType`) and numbered cards supporting offline usage (FR-13, FR-15, NFR-07)
-- [x] Build verification and local commit
-
-## Phase 5: Call alert (FR-08, FR-19) - COMPLETED
-- [x] Call Alert Setup screen requesting RoleManager call screening role and notification permissions (FR-19)
-- [x] CallScreeningService implementation providing warnings (`setDisallowCall(false)`) with notification actions ("Huwag Sagutin", "I-block") opening Block guide, integrating `BuildConfig.DEBUG_TEST_SCAM_NUMBER` (FR-08)
-- [x] Build verification and local commit
-
-## Phase 6-8: Backend, Admin Dashboard, and App Sync - COMPLETED
-- [x] ASP.NET Core Minimal API in `/backend` with SQL Server Express & Dapper, strict JWT enforcement (min 32 chars), rate limiting, input validation, and full CRUD (PUT & DELETE soft delete) for ScamNumber, ScamPattern, OfficialContact, and GuideStep (FR-11)
-- [x] Admin login with bcrypt (`BCrypt.Net-Next`) and secure `--create-admin` validation
-- [x] Admin Web Dashboard in `/backend/wwwroot/admin` with XSS prevention (`textContent`) and edit/deactivate controls
-- [x] App sync manager (`GabaySyncManager`) syncing scam numbers and check logs with backend
-
-## Phase 9: Review & Verification - COMPLETED
-- [x] Dark status bar icons enabled via `SystemBarStyle.light` in `enableEdgeToEdge()`
-- [x] Unit tests added for phone number normalization and JSON extraction
-- [x] Build verification and local commit
+## Phase 11: UI v2 Bug Fixes - COMPLETED
+- [x] **StatusCard state normalization**: Updated `StatusCard` in `GabayComponents.kt` to normalize state keys (`.lowercase().replace(Regex("[\\s-]"), "")`) supporting variants like "WalangRecord", "WALANG RECORD", and "walang-record". Mapped unknown keys strictly to `MAG-INGAT` (yellow, `!` icon) rather than `MUKHANG AYOS`. Added unit tests for all 4 states plus unknown keys in `GabayUnitTests.kt`.
+- [x] **Official Numbers Tawag button**: Updated `OfficialNumbersScreen.kt` with `defaultMinSize(minWidth = 132.dp)`, height `64.dp`, horizontal content padding, single-line non-wrapping text (`22.sp` Bold), and 24.dp call icon. Ensured the contact card's left column uses `weight(1f)` to prevent pushing the button out.
+- [x] **ScreenHeader horizontal padding**: Updated `ScreenHeader` in `GabayComponents.kt` with `padding(horizontal = 20.dp)` so the 56dp back circle is fully visible with 20dp of space on the left across all 5 using screens.
+- [x] Build verification, unit tests passed (`4 passed`), and local commit.
 
 ### Requirements Traceability Table
 | ID | Requirement | Status | Reason / Implementation |
@@ -57,7 +24,7 @@
 | FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database with Filipino categories |
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
 | FR-11 | Admin dashboard CRUD | Partial | Implemented in backend and admin dashboard; awaiting end-to-end deployment verification |
-| FR-12 | Home screen with 5 entries | Done | HomeScreen matching wireframes (greeting, big primary button, 2x2 grid, outlined setup button) |
+| FR-12 | Home screen with 5 entries | Done | HomeScreen matching Gabay UI v2 spec (hero card, 2x2 grid, outlined setup button) |
 | FR-13 | Report guide steps | Partial | Seeded with exact 6 steps and news source URL; marked Partial until verified in the real eGovPH app |
 | FR-14 | Official source verification | Partial | Schema and verified status implemented; formal external source audit pending |
 | FR-15 | Block guide steps | Partial | Seeded with exact 5 steps; marked Partial until verified on target devices |
@@ -65,9 +32,9 @@
 | FR-17 | Admin login | Done | Secure authentication with bcrypt and strict JWT |
 | FR-18 | Check counts only, no message text | Done | CheckLog table stores counts/results only |
 | FR-19 | Call alert setup prompt | Partial | CallAlertSetupScreen prompts user; requires OS role grant |
-| NFR-01| Body text 20sp+, tap target 56dp+ | Done | Enforced in Type.kt and button heights |
+| NFR-01| Body text 20sp+, tap target 56dp+ | Done | Enforced across all components and buttons ($\ge 20\text{sp}$ body, $\ge 64\text{dp}$ buttons) |
 | NFR-02| One main action, <= 3 taps | Done | Clean navigation hierarchy |
-| NFR-03| Color + text label + icon | Done | ResultScreen combines color, text, and icon |
+| NFR-03| Color + text label + icon | Done | ResultScreen and StatusCard combine color, text label, and vector icon |
 | NFR-04| No "safe" or "ligtas" used | Done | Uses "Mukhang Ayos" |
 | NFR-05| Data Privacy Act (RA 10173) | Done | No elderly sign-up, no stored message text |
 | NFR-06| Response within 5 seconds | Done | Timeout configured in OkHttp |

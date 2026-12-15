@@ -9,6 +9,7 @@ val GabayAlertPink = Color(0xFFFF2E93)
 val GabayTextNavy = Color(0xFF101B3B)
 val GabayBackgroundBlue = Color(0xFFF4F7FF)
 val GabayBorderBlue = Color(0xFFC9D3EE)
+val GabayMuted = Color(0xFF3A4770)
 
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
