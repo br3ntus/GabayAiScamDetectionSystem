@@ -20,6 +20,7 @@ import androidx.navigation.compose.rememberNavController
 import com.pupbn.gabay.data.checker.CheckResult
 import com.pupbn.gabay.data.checker.MessageCheckerEngine
 import com.pupbn.gabay.data.local.GabayDatabase
+import com.pupbn.gabay.data.sync.GabaySyncManager
 import com.pupbn.gabay.ui.screens.*
 import com.pupbn.gabay.ui.theme.GabayTheme
 import kotlinx.coroutines.Dispatchers
@@ -45,10 +46,12 @@ class MainActivity : ComponentActivity() {
         val db = GabayDatabase.getDatabase(applicationContext)
         checkerEngine = MessageCheckerEngine(db.scamDao())
 
-        // Ensure seeding on app start if empty
+        // Ensure seeding on app start if empty and sync with Firestore
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 GabayDatabase.seedDatabaseIfEmpty(db.scamDao())
+                val syncManager = GabaySyncManager(applicationContext)
+                syncManager.syncWithFirestore()
             } catch (e: Exception) {
                 // ignore
             }
