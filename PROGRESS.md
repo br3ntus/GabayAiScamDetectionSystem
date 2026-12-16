@@ -1,6 +1,19 @@
 <!-- Tracks progress, completed tasks, and architectural decisions for the Gabay Android app prototype. -->
 # Gabay Progress Log
 
+## Branch Architecture & History Summary
+- **`master`**: Holds the finalized Gabay UI v2 baseline and Jetpack Compose screen implementations.
+- **`firebase-sync`**: Active development branch holding the Firebase Spark Plan migration (Firestore, Authentication, Hosting, offline-first sync manager, security rules, and web admin dashboard).
+- **Exact Commits**:
+  - `0b97e3a`: Migrate backend from ASP.NET SQL Server to Firebase Spark Plan.
+  - `0ec5017`: Merge origin/master into firebase-sync (resolving gradle/libs/progress conflicts while preserving UI v2 and Firebase sync).
+
+## Secrets Check Verification
+- `git check-ignore -v local.properties`: Ignored via `.gitignore`.
+- `git check-ignore -v app/google-services.json`: Ignored via `.gitignore`.
+- `git check-ignore -v admin-web/firebase-config.js`: Ignored via `.gitignore`.
+- `git ls-files`: Confirmed that `local.properties`, `app/google-services.json`, and `admin-web/firebase-config.js` are **NOT** tracked by git.
+
 ## Phase 1 to Phase 10: Gabay UI v2 - COMPLETED
 - [x] Foundation, Room database, message/number checkers, call screening, XML prep & rollback, and wireframe matching with Gabay UI v2 components.
 
@@ -52,7 +65,7 @@
 | NFR-06| Response within 5 seconds | Done | Timeout configured in OkHttp |
 | NFR-07| Official numbers/guides work offline | Done | Room SQLite local persistence |
 | NFR-08| Smartphone with internet access | Done | Android 8.0+ (minSdk 26) |
-| NFR-09| Requirements mapping | Done | Traced in SRS and PROGRESS.md |
+| NFR-09| Regression / branch integration | Done | Merged UI v2 and Firebase sync into `firebase-sync` branch |
 
 ### Final Manifest Permissions
 - `android.permission.INTERNET`
