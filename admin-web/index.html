@@ -348,6 +348,7 @@
                     const td4 = document.createElement('td');
                     td4.style.display = 'flex';
                     td4.style.gap = '8px';
+                    td4.style.flexWrap = 'wrap';
 
                     const btn = document.createElement('button');
                     btn.className = data.isActive !== false ? 'pink' : 'outline';
@@ -357,6 +358,18 @@
                         loadNumbers();
                     });
                     td4.appendChild(btn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newNote = prompt("Bagong nota/deskripsyon:", data.note || "");
+                        if (newNote !== null) {
+                            await updateDoc(doc(db, 'scamNumbers', d.id), { note: newNote });
+                            loadNumbers();
+                        }
+                    });
+                    td4.appendChild(editBtn);
 
                     const delBtn = document.createElement('button');
                     delBtn.className = 'pink';
@@ -417,6 +430,7 @@
                     const td6 = document.createElement('td');
                     td6.style.display = 'flex';
                     td6.style.gap = '8px';
+                    td6.style.flexWrap = 'wrap';
 
                     const btn = document.createElement('button');
                     btn.className = data.isActive !== false ? 'pink' : 'outline';
@@ -426,6 +440,22 @@
                         loadPatterns();
                     });
                     td6.appendChild(btn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newReason = prompt("Bagong dahilan sa Filipino:", data.reasonFil || "");
+                        const newSeverity = prompt("Bagong severity (1-3):", data.severity || 3);
+                        if (newReason !== null) {
+                            await updateDoc(doc(db, 'scamPatterns', d.id), {
+                                reasonFil: newReason,
+                                severity: Number(newSeverity) || 3
+                            });
+                            loadPatterns();
+                        }
+                    });
+                    td6.appendChild(editBtn);
 
                     const delBtn = document.createElement('button');
                     delBtn.className = 'pink';
@@ -482,6 +512,7 @@
                     const td5 = document.createElement('td');
                     td5.style.display = 'flex';
                     td5.style.gap = '8px';
+                    td5.style.flexWrap = 'wrap';
 
                     const btn = document.createElement('button');
                     btn.className = data.isActive !== false ? 'pink' : 'outline';
@@ -491,6 +522,24 @@
                         loadContacts();
                     });
                     td5.appendChild(btn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newName = prompt("Bagong pangalan:", data.name || "");
+                        const newPhone = prompt("Bagong numero:", data.phoneNumber || "");
+                        const newUrl = prompt("Bagong source URL:", data.sourceUrl || "");
+                        if (newName !== null && newPhone !== null) {
+                            await updateDoc(doc(db, 'officialContacts', d.id), {
+                                name: newName,
+                                phoneNumber: newPhone,
+                                sourceUrl: newUrl || ""
+                            });
+                            loadContacts();
+                        }
+                    });
+                    td5.appendChild(editBtn);
 
                     const delBtn = document.createElement('button');
                     delBtn.className = 'pink';
