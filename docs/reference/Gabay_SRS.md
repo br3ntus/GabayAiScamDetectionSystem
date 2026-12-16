@@ -73,7 +73,7 @@ Priority: Must means the requirement is needed to carry one of the six proposed 
 
   FR-10    Each official number has a one-tap Call button.                                                                                                                                                   Req 2 (P3)                                   Must
 
-  FR-11    An admin can add, edit, and deactivate scam patterns, scam numbers, official numbers, and guide steps from a web dashboard. This data is kept in the database, not written into the screens.      Supporting (build need)                      Should
+  FR-11    An admin can add, edit, and deactivate scam patterns, scam numbers, official numbers, and guide steps from a web dashboard. This data is kept in Firestore, with a copy in the app's local database, not written into the screens.      Supporting (build need)                      Should
 
   FR-12    The Home screen has five entries: check message or link, check number, official numbers, report guide, block guide.                                                                               Supporting (D8, below threshold)             Should
 
@@ -170,7 +170,7 @@ The following are fixed by Chapters 1 to 4 and are not requirements of this vers
 
 3.  Sources. Official numbers (FR-09) and the report and block steps (FR-14, FR-15) need checked official sources before they go into the app. The wireframe uses placeholders.
 
-4.  Backend. The app cannot safely connect straight to SQL Server. A small backend API sits between the app and the database, and it can also hold the AI key. Confirm who builds it and how it is hosted for the demo.
+4.  Backend. Firebase (Spark plan: Firestore, Authentication, Hosting) replaces the earlier SQL Server and ASP.NET plan. The app reads the data lists from Firestore and keeps a local Room copy so it works offline. Firestore security rules, not the app, decide who can write. Confirm that the free-tier daily limits are enough for the evaluation.
 
 5.  Call alert feasibility. FR-08 needs Android permissions and a call screening setup. Confirm on an Android 15 phone that the warning appears before promising it. Scammers can also fake caller numbers, so the list will miss some.
 
