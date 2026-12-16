@@ -24,6 +24,18 @@ interface ScamDao {
     @Query("SELECT scamTypeId FROM ScamType WHERE code = :code")
     suspend fun getScamTypeId(code: String): Long?
 
+    @Query("DELETE FROM OfficialContact")
+    suspend fun clearOfficialContacts()
+
+    @Query("DELETE FROM ScamPattern")
+    suspend fun clearScamPatterns()
+
+    @Query("DELETE FROM GuideStep")
+    suspend fun clearGuideSteps()
+
+    @Query("DELETE FROM Guide")
+    suspend fun clearGuides()
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCheckLog(log: CheckCountEntity): Long
 

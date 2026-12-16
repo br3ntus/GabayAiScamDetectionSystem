@@ -1,4 +1,4 @@
-// Sync manager to synchronize scam database and check logs with Firestore (Phase 8).
+// Sync manager to synchronize scam database and check logs with Firestore (Phase 8), preventing cloning and clearing legacy seed data upon live fetch.
 package com.pupbn.gabay.data.sync
 
 import android.content.Context
@@ -46,6 +46,7 @@ class GabaySyncManager(private val context: Context) {
                     .await()
 
                 if (!patternsSnapshot.isEmpty) {
+                    dao.clearScamPatterns()
                     for (doc in patternsSnapshot.documents) {
                         val typeCode = doc.getString("scamTypeCode") ?: "S1"
                         val patternType = doc.getString("patternType") ?: "keyword"
@@ -78,6 +79,7 @@ class GabaySyncManager(private val context: Context) {
                     .await()
 
                 if (!contactsSnapshot.isEmpty) {
+                    dao.clearOfficialContacts()
                     for (doc in contactsSnapshot.documents) {
                         val name = doc.getString("name") ?: continue
                         val category = doc.getString("category") ?: "Agency"
@@ -99,21 +101,26 @@ class GabaySyncManager(private val context: Context) {
                 }
 
                 // Fetch guides (report, block)
-                for (guideType in listOf("report", "block")) {
-                    val guideDoc = firestore.collection("guides").document(guideType).get().await()
-                    if (guideDoc.exists()) {
-                        val title = guideDoc.getString("title") ?: "Gabay"
-                        val footerNote = guideDoc.getString("footerNote")
-                        val typeEnum = if (guideType == "report") "Report" else "Block"
+                val reportDoc = firestore.collection("guides").document("report").get().await()
+                val blockDoc = firestore.collection("guides").document("block").get().await()
+                if (reportDoc.exists() || blockDoc.exists()) {
+                    dao.clearGuideSteps()
+                    dao.clearGuides()
 
-                        val guideId = dao.insertGuide(GuideEntity(guideType = typeEnum, title = title, footerNote = footerNote))
-                        @Suppress("UNCHECKED_CAST")
-                        val steps = guideDoc.get("steps") as? List<Map<String, Any>>
-                        steps?.forEach { stepMap ->
-                            val stepNo = (stepMap["stepNo"] as? Long)?.toInt() ?: 1
-                            val instruction = stepMap["instruction"] as? String ?: ""
-                            val sourceUrl = stepMap["sourceUrl"] as? String
-                            dao.insertGuideStep(GuideStepEntity(guideId = guideId, stepNo = stepNo, instruction = instruction, sourceUrl = sourceUrl))
+                    for ((guideType, docSnapshot) in listOf("Report" to reportDoc, "Block" to blockDoc)) {
+                        if (docSnapshot.exists()) {
+                            val title = docSnapshot.getString("title") ?: "Gabay"
+                            val footerNote = docSnapshot.getString("footerNote")
+
+                            val guideId = dao.insertGuide(GuideEntity(guideType = guideType, title = title, footerNote = footerNote))
+                            @Suppress("UNCHECKED_CAST")
+                            val steps = docSnapshot.get("steps") as? List<Map<String, Any>>
+                            steps?.forEach { stepMap ->
+                                val stepNo = (stepMap["stepNo"] as? Long)?.toInt() ?: 1
+                                val instruction = stepMap["instruction"] as? String ?: ""
+                                val sourceUrl = stepMap["sourceUrl"] as? String
+                                dao.insertGuideStep(GuideStepEntity(guideId = guideId, stepNo = stepNo, instruction = instruction, sourceUrl = sourceUrl))
+                            }
                         }
                     }
                 }
