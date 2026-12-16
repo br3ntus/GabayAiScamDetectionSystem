@@ -1,8 +1,13 @@
 <!-- Tracks progress, completed tasks, and architectural decisions for the Gabay Android app prototype. -->
 # Gabay Progress Log
 
-## Phase 0 to Phase 5 - COMPLETED
-- [x] Foundation, Room database, message/number checkers, call screening.
+## Phase 1 to Phase 10: Gabay UI v2 - COMPLETED
+- [x] Foundation, Room database, message/number checkers, call screening, XML prep & rollback, and wireframe matching with Gabay UI v2 components.
+
+## Phase 11: UI v2 Bug Fixes - COMPLETED
+- [x] StatusCard state normalization and unit tests in `GabayUnitTests.kt`.
+- [x] Official Numbers Tawag button min width 132dp with no wrapping.
+- [x] ScreenHeader 20dp horizontal padding.
 
 ## Phase 6 to Phase 8: Firebase Migration & Sync - COMPLETED
 - [x] Retired ASP.NET Core & SQL Server backend (`/backend` deleted).

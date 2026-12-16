@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="text_body">20sp</dimen>
+    <dimen name="button_height">56dp</dimen>
+    <dimen name="card_radius">16dp</dimen>
+</resources>

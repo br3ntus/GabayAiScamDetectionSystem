@@ -1,9 +1,9 @@
-// Guide screen with Mag-report and Mag-block tabs remembering initialGuideType, numbered cards (>= 20sp), sourceUrl, and footer note (FR-13, FR-15, NFR-07).
+// Guide screen matching Gabay UI v2 spec with two weight(1f) toggle buttons ("Mag-report" / "Mag-block"), NumberedStepRows without "Hakbang N" labels, no source URLs on screen, and plain muted footer text.
 package com.pupbn.gabay.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -12,20 +12,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pupbn.gabay.data.local.GabayDatabase
 import com.pupbn.gabay.data.local.dao.GuideStepInfo
-import com.pupbn.gabay.ui.components.GabayScaffold
+import com.pupbn.gabay.ui.components.*
+import com.pupbn.gabay.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
 fun GuideScreen(
     initialGuideType: String = "Report", // Report or Block
-    guideTitle: String = "Gabay sa Pag-report at Pag-block",
+    guideTitle: String = "Report at Block",
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val dao = remember { GabayDatabase.getDatabase(context).scamDao() }
     var selectedTab by remember(initialGuideType) { mutableStateOf(if (initialGuideType == "Block") 1 else 0) }
     var steps by remember { mutableStateOf<List<GuideStepInfo>>(emptyList()) }
+    val scrollState = rememberScrollState()
 
     val guideTypeStr = if (selectedTab == 0) "Report" else "Block"
 
@@ -37,79 +39,62 @@ fun GuideScreen(
 
     val footerNote = steps.firstOrNull()?.footerNote
 
-    GabayScaffold(title = guideTitle, onBack = onBack) { paddingValues ->
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.systemBars),
+        topBar = {
+            ScreenHeader(title = guideTitle, onBack = onBack)
+        },
+        containerColor = GabayBackgroundBlue
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
+                .verticalScroll(scrollState)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            TabRow(selectedTabIndex = selectedTab) {
-                Tab(
-                    selected = selectedTab == 0,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                GabayButton(
+                    variant = if (selectedTab == 0) ButtonVariant.Blue else ButtonVariant.Outline,
+                    text = "Mag-report",
                     onClick = { selectedTab = 0 },
-                    text = { Text("Mag-report", fontSize = 18.sp) }
+                    modifier = Modifier.weight(1f)
                 )
-                Tab(
-                    selected = selectedTab == 1,
+
+                GabayButton(
+                    variant = if (selectedTab == 1) ButtonVariant.Blue else ButtonVariant.Outline,
+                    text = "Mag-block",
                     onClick = { selectedTab = 1 },
-                    text = { Text("Mag-block", fontSize = 18.sp) }
+                    modifier = Modifier.weight(1f)
                 )
             }
 
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) {
-                items(steps) { step ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = "Hakbang ${step.stepNo}",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontSize = 20.sp
-                            )
-                            Text(
-                                text = step.instruction,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontSize = 20.sp
-                            )
-                            if (!step.sourceUrl.isNullOrBlank()) {
-                                Text(
-                                    text = "Pinagmulan: ${step.sourceUrl}",
-                                    fontSize = 14.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
+            Spacer(modifier = Modifier.height(4.dp))
+
+            steps.forEach { step ->
+                NumberedStepRow(
+                    n = step.stepNo.toInt(),
+                    text = step.instruction
+                )
             }
 
             if (!footerNote.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Text(
-                        text = footerNote,
-                        fontSize = 16.sp,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = footerNote,
+                    fontSize = 20.sp,
+                    color = GabayMuted,
+                    lineHeight = 28.sp
+                )
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
