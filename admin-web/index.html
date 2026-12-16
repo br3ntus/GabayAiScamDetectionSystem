@@ -147,10 +147,7 @@
         <!-- DASHBOARD VIEW -->
         <div id="dashboard-view" class="hidden">
             <div class="card">
-                <div class="flex" style="justify-content: space-between;">
-                    <h2>Dashboard</h2>
-                    <button class="yellow" id="seed-btn">Load Sample Data</button>
-                </div>
+                <h2>Dashboard</h2>
                 <div class="stats-grid" id="stats-grid">
                     <div class="stat-card">
                         <div>Check Ngayon (Today)</div>
@@ -250,7 +247,7 @@
         import { firebaseConfig } from './firebase-config.js';
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy, limit, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -264,7 +261,6 @@
         const loginForm = document.getElementById('login-form');
         const loginError = document.getElementById('login-error');
         const logoutBtn = document.getElementById('logout-btn');
-        const seedBtn = document.getElementById('seed-btn');
 
         // Auth state
         onAuthStateChanged(auth, user => {
@@ -551,57 +547,6 @@
                 console.error(err);
             }
         }
-
-        // Seed Sample Data
-        seedBtn.addEventListener('click', async () => {
-            if (!confirm("I-load ang sample seed data sa Firestore?")) return;
-            try {
-                // Scam Numbers
-                for (let i = 1; i <= 8; i++) {
-                    await addDoc(collection(db, 'scamNumbers'), {
-                        phoneNumber: `0900000000${i}`,
-                        note: "SAMPLE ONLY",
-                        isActive: true,
-                        addedAt: serverTimestamp()
-                    });
-                }
-                // Official Contacts
-                await addDoc(collection(db, 'officialContacts'), { name: "Hotline 1326 (CICC)", category: "Agency", phoneNumber: "1326", sourceUrl: "", isVerified: false, isActive: true });
-                await addDoc(collection(db, 'officialContacts'), { name: "GCash", category: "EWallet", phoneNumber: "2882", sourceUrl: "", isVerified: false, isActive: true });
-                await addDoc(collection(db, 'officialContacts'), { name: "Maya", category: "EWallet", phoneNumber: "[OFFICIAL NUMBER]", sourceUrl: "", isVerified: false, isActive: true });
-
-                // Guides
-                await setDoc(doc(db, 'guides', 'report'), {
-                    title: "Paano Mag-report ng Scam",
-                    footerNote: "Galing ang mga hakbang na ito sa mga ulat ng balita. Hindi pa verified sa opisyal na pahina.",
-                    steps: [
-                        { stepNo: 1, instruction: "Huwag sagutin ang mensahe at huwag pindutin ang link.", sourceUrl: "" },
-                        { stepNo: 2, instruction: "Kunan ng screenshot ang mensahe. Dapat kita ang numero ng nagpadala.", sourceUrl: "" },
-                        { stepNo: 3, instruction: "Kung may nawalang pera, tawagan agad ang bangko o e-wallet mo.", sourceUrl: "" },
-                        { stepNo: 4, instruction: "Para sa agarang tulong, tawagan ang Hotline 1326. Libre ito at bukas 24 oras.", sourceUrl: "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app" },
-                        { stepNo: 5, instruction: "O gamitin ang eGovPH app. I-download ito at mag-register kung wala ka pa. Buksan ang app, pindutin ang More, tapos Report.", sourceUrl: "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app" },
-                        { stepNo: 6, instruction: "Piliin ang Scam, tapos Text Scam. Ilagay ang hanggang 5 screenshot, isulat ang nangyari, at pindutin ang Submit.", sourceUrl: "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app" }
-                    ]
-        });
-
-                await setDoc(doc(db, 'guides', 'block'), {
-                    title: "Paano Mag-block ng Numero",
-                    footerNote: "Maaaring iba ang itsura sa phone mo. Kung hindi mo makita ang mga ito, hanapin ang Blocked numbers sa settings ng Phone app.",
-                    steps: [
-                        { stepNo: 1, instruction: "Buksan ang Phone app, ang app na ginagamit mo sa pagtawag.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
-                        { stepNo: 2, instruction: "Pindutin ang tatlong tuldok (More), tapos Call history o Recents.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
-                        { stepNo: 3, instruction: "Hanapin at pindutin ang tawag mula sa numerong gusto mong i-block.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
-                        { stepNo: 4, instruction: "Pindutin ang Block o Block / report spam.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
-                        { stepNo: 5, instruction: "Pindutin ang Block para kumpirmahin.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" }
-                    ]
-                });
-
-                alert("Tagumpay na nai-load ang sample data!");
-                loadDashboardData();
-            } catch (err) {
-                alert("Error sa pag-load ng sample data: " + err.message);
-            }
-        });
     </script>
 </body>
 </html>
