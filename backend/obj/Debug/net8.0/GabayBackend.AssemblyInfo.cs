@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GabayBackend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+86f1fec0c51215c0dc13bf5d097af5dc7a5e8243")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+abae8cfbf64200a3a4b7543d252cc90d480bc917")]
 [assembly: System.Reflection.AssemblyProductAttribute("GabayBackend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GabayBackend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
