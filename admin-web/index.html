@@ -52,8 +52,8 @@
             color: var(--white);
             border: 3px solid var(--gabay-navy);
             border-radius: 20px;
-            padding: 12px 24px;
-            font-size: 20px;
+            padding: 8px 16px;
+            font-size: 16px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -135,9 +135,9 @@
         <div id="login-view" class="card" style="max-width: 480px; margin: 40px auto;">
             <h2>Admin Login</h2>
             <form id="login-form">
-                <label>Email</label>
+                <label for="login-email">Email</label>
                 <input type="email" id="login-email" required placeholder="admin@gabay.ph">
-                <label>Password</label>
+                <label for="login-password">Password</label>
                 <input type="password" id="login-password" required placeholder="••••••••">
                 <button type="submit" style="width: 100%;">Mag-login</button>
             </form>
@@ -250,7 +250,7 @@
         import { firebaseConfig } from './firebase-config.js';
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-        import { getFirestore, collection, getDocs, addDoc, updateDoc, doc, serverTimestamp, query, orderBy, limit, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy, limit, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -350,6 +350,8 @@
                     const td3 = document.createElement('td');
                     td3.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
                     const td4 = document.createElement('td');
+                    td4.style.display = 'flex';
+                    td4.style.gap = '8px';
 
                     const btn = document.createElement('button');
                     btn.className = data.isActive !== false ? 'pink' : 'outline';
@@ -359,6 +361,17 @@
                         loadNumbers();
                     });
                     td4.appendChild(btn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'pink';
+                    delBtn.textContent = 'Tanggalin';
+                    delBtn.addEventListener('click', async () => {
+                        if (confirm("Sigurado ka bang gusto mong tanggalin ang numerong ito?")) {
+                            await deleteDoc(doc(db, 'scamNumbers', d.id));
+                            loadNumbers();
+                        }
+                    });
+                    td4.appendChild(delBtn);
 
                     tr.appendChild(td1);
                     tr.appendChild(td2);
@@ -406,6 +419,8 @@
                     const td4 = document.createElement('td'); td4.textContent = data.severity || '';
                     const td5 = document.createElement('td'); td5.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
                     const td6 = document.createElement('td');
+                    td6.style.display = 'flex';
+                    td6.style.gap = '8px';
 
                     const btn = document.createElement('button');
                     btn.className = data.isActive !== false ? 'pink' : 'outline';
@@ -415,6 +430,17 @@
                         loadPatterns();
                     });
                     td6.appendChild(btn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'pink';
+                    delBtn.textContent = 'Tanggalin';
+                    delBtn.addEventListener('click', async () => {
+                        if (confirm("Sigurado ka bang gusto mong tanggalin ang pattern na ito?")) {
+                            await deleteDoc(doc(db, 'scamPatterns', d.id));
+                            loadPatterns();
+                        }
+                    });
+                    td6.appendChild(delBtn);
 
                     tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5); tr.appendChild(td6);
                     tbody.appendChild(tr);
@@ -458,6 +484,8 @@
                     const td3 = document.createElement('td'); td3.textContent = data.phoneNumber || '';
                     const td4 = document.createElement('td'); td4.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
                     const td5 = document.createElement('td');
+                    td5.style.display = 'flex';
+                    td5.style.gap = '8px';
 
                     const btn = document.createElement('button');
                     btn.className = data.isActive !== false ? 'pink' : 'outline';
@@ -467,6 +495,17 @@
                         loadContacts();
                     });
                     td5.appendChild(btn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'pink';
+                    delBtn.textContent = 'Tanggalin';
+                    delBtn.addEventListener('click', async () => {
+                        if (confirm("Sigurado ka bang gusto mong tanggalin ang contact na ito?")) {
+                            await deleteDoc(doc(db, 'officialContacts', d.id));
+                            loadContacts();
+                        }
+                    });
+                    td5.appendChild(delBtn);
 
                     tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
                     tbody.appendChild(tr);
@@ -543,11 +582,11 @@
                         { stepNo: 5, instruction: "O gamitin ang eGovPH app. I-download ito at mag-register kung wala ka pa. Buksan ang app, pindutin ang More, tapos Report.", sourceUrl: "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app" },
                         { stepNo: 6, instruction: "Piliin ang Scam, tapos Text Scam. Ilagay ang hanggang 5 screenshot, isulat ang nangyari, at pindutin ang Submit.", sourceUrl: "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app" }
                     ]
-                });
+        });
 
                 await setDoc(doc(db, 'guides', 'block'), {
                     title: "Paano Mag-block ng Numero",
-                    footerNote: "Maaaring iba ang itsura sa phone mo. Kung hindi mo makita ang mga $_GET, hanapin ang Blocked numbers sa settings ng Phone app.",
+                    footerNote: "Maaaring iba ang itsura sa phone mo. Kung hindi mo makita ang mga ito, hanapin ang Blocked numbers sa settings ng Phone app.",
                     steps: [
                         { stepNo: 1, instruction: "Buksan ang Phone app, ang app na ginagamit mo sa pagtawag.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
                         { stepNo: 2, instruction: "Pindutin ang tatlong tuldok (More), tapos Call history o Recents.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
