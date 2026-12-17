@@ -3,10 +3,14 @@
 
 ## Branch Architecture & History Summary
 - **`master`**: Holds the finalized Gabay UI v2 baseline and Jetpack Compose screen implementations.
-- **`firebase-sync`**: Active development branch holding the Firebase Spark Plan migration (Firestore, Authentication, Hosting, offline-first sync manager, security rules, and web admin dashboard).
+- **`firebase-sync`**: Active development branch holding the Firebase Spark Plan migration (Firestore, Authentication, Hosting, offline-first sync manager, security rules, and web admin dashboard with collection-specific delete/deactivate rules and Room v3 `remoteId` migration).
 - **Exact Commits**:
   - `0b97e3a`: Migrate backend from ASP.NET SQL Server to Firebase Spark Plan.
-  - `0ec5017`: Merge origin/master into firebase-sync (resolving gradle/libs/progress conflicts while preserving UI v2 and Firebase sync).
+  - `0ec5017`: Merge origin/master into firebase-sync.
+  - `7c4e348`: Restore admin-web/index.html dashboard.
+  - `cfe82d7`: Add delete capability for scam numbers, patterns, and official contacts.
+  - `47aa95c`: Remove Load Sample Data button and clarify call screening synchronization flow.
+  - `06dd00a`: Add edit capability ("Baguhin") for scam numbers, patterns, and official contacts.
 
 ## Secrets Check Verification
 - `git check-ignore -v local.properties`: Ignored via `.gitignore`.
@@ -25,15 +29,17 @@
 ## Phase 6 to Phase 8: Firebase Migration & Sync - COMPLETED
 - [x] Retired ASP.NET Core & SQL Server backend (`/backend` deleted).
 - [x] Configured Firebase Firestore and Google Services plugin in Android app.
-- [x] Created `firestore.rules` (default deny, public read on lists, admin write, checkCounts create-only rule).
-- [x] Created static web admin dashboard in `/admin-web/index.html` (Email/password login, counts, recent checks, CRUD with deactivation, sample data loader).
-- [x] Implemented offline-first Firestore sync in `GabaySyncManager` and `MessageCheckerEngine` (`checkCounts` logging).
+- [x] Created `firestore.rules`: scamNumbers allows create, update, delete for admins; scamPatterns, officialContacts, and guides allow create and update (`delete: if false`).
+- [x] Created static web admin dashboard in `/admin-web/index.html`:
+  - Scam numbers: permanent delete (`deleteDoc`) with confirm message ("Burahin nang tuluyan ang 09XX...? Hindi na ito maibabalik."), Edit ("Baguhin"), and Deactivate/Activate.
+  - Patterns & Official Contacts: No permanent delete. Deactivate/Activate toggle ("I-deactivate" / "I-activate ulit"), Active/Inactive status column, and Edit ("Baguhin").
+- [x] Implemented offline-first Firestore sync in `GabaySyncManager` using Room v3 migration (`remoteId` stable key for upserting/replacing scam numbers without leaving orphans or clones).
+- [x] Added unit tests for scam number deletion and text editing replacement in `GabayUnitTests.kt` (`5 passed`).
 
 ## Manual Steps Required by Developer
 1. **Publish Firestore Security Rules**: Deploy `firestore.rules` to your Firebase project console.
 2. **Deploy Admin Dashboard**: Deploy `/admin-web` via Firebase Hosting (`firebase deploy --only hosting`).
-3. **Create Sample Data**: Log in to the admin dashboard and click **"Load Sample Data"** to populate Firestore collections.
-4. **Test Features**: Fully verify FR-11 (admin dashboard CRUD), FR-17 (admin login), and FR-18 (check counts only logging).
+3. **Test Features**: Fully verify FR-11 (admin dashboard CRUD), FR-17 (admin login), and FR-18 (check counts only logging).
 
 ### Requirements Traceability Table
 | ID | Requirement | Status | Reason / Implementation |
@@ -48,7 +54,7 @@
 | FR-08 | Incoming scam call warning | Partial | CallScreeningServiceImpl warns on match; live telecom testing pending device evaluation |
 | FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database with Filipino categories |
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
-| FR-11 | Admin dashboard CRUD | Partial | Implemented in Firebase /admin-web; pending manual deployment and test verification |
+| FR-11 | Admin dashboard CRUD | Partial | Implemented in Firebase /admin-web (Scam numbers delete/edit/deactivate; Patterns/Contacts edit/deactivate); pending manual deployment and test verification |
 | FR-12 | Home screen with 5 entries | Done | HomeScreen matching Gabay UI v2 spec (hero card, 2x2 grid, outlined setup button) |
 | FR-13 | Report guide steps | Partial | Seeded with exact 6 steps and news source URL; marked Partial until verified in the real eGovPH app |
 | FR-14 | Official source verification | Partial | Schema and verified status implemented; formal external source audit pending |

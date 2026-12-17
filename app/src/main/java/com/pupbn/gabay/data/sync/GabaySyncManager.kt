@@ -1,4 +1,4 @@
-// Sync manager to synchronize scam database and check logs with Firestore (Phase 8), preventing cloning and clearing legacy seed data upon live fetch.
+// Sync manager to synchronize scam database and check logs with Firestore (Phase 8), using remoteId stable key for upserting scam numbers.
 package com.pupbn.gabay.data.sync
 
 import android.content.Context
@@ -33,9 +33,17 @@ class GabaySyncManager(private val context: Context) {
 
                 if (!numbersSnapshot.isEmpty) {
                     for (doc in numbersSnapshot.documents) {
+                        val remoteId = doc.id
                         val phone = doc.getString("phoneNumber") ?: continue
                         val note = doc.getString("note")
-                        dao.insertScamNumber(ScamNumberEntity(phoneNumber = phone, note = note))
+                        dao.upsertScamNumber(
+                            ScamNumberEntity(
+                                remoteId = remoteId,
+                                phoneNumber = phone,
+                                note = note,
+                                isActive = true
+                            )
+                        )
                     }
                 }
 

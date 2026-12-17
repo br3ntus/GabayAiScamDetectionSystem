@@ -39,6 +39,9 @@ interface ScamDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCheckLog(log: CheckCountEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertScamNumber(number: ScamNumberEntity): Long
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertScamType(type: ScamTypeEntity): Long
 

@@ -309,7 +309,7 @@
             loadChecks();
         }
 
-        // Scam Numbers
+        // Scam Numbers (Supports Edit, Deactivate/Activate, and permanent delete with specific confirm text)
         const numberForm = document.getElementById('number-form');
         numberForm.addEventListener('submit', async e => {
             e.preventDefault();
@@ -373,9 +373,10 @@
 
                     const delBtn = document.createElement('button');
                     delBtn.className = 'pink';
-                    delBtn.textContent = 'Tanggalin';
+                    delBtn.textContent = 'Burahin';
                     delBtn.addEventListener('click', async () => {
-                        if (confirm("Sigurado ka bang gusto mong tanggalin ang numerong ito?")) {
+                        const numStr = data.phoneNumber || "09XX";
+                        if (confirm(`Burahin nang tuluyan ang ${numStr}...? Hindi na ito maibabalik.`)) {
                             await deleteDoc(doc(db, 'scamNumbers', d.id));
                             loadNumbers();
                         }
@@ -393,7 +394,7 @@
             }
         }
 
-        // Patterns
+        // Patterns (Supports Edit and I-deactivate / I-activate ulit only, no permanent delete)
         const patternForm = document.getElementById('pattern-form');
         patternForm.addEventListener('submit', async e => {
             e.preventDefault();
@@ -432,14 +433,17 @@
                     td6.style.gap = '8px';
                     td6.style.flexWrap = 'wrap';
 
-                    const btn = document.createElement('button');
-                    btn.className = data.isActive !== false ? 'pink' : 'outline';
-                    btn.textContent = data.isActive !== false ? 'Deactivate' : 'Activate';
-                    btn.addEventListener('click', async () => {
-                        await updateDoc(doc(db, 'scamPatterns', d.id), { isActive: data.isActive === false });
-                        loadPatterns();
+                    const isActive = data.isActive !== false;
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = isActive ? 'pink' : 'outline';
+                    toggleBtn.textContent = isActive ? 'I-deactivate' : 'I-activate ulit';
+                    toggleBtn.addEventListener('click', async () => {
+                        if (confirm(isActive ? "I-deactivate ang pattern na ito?" : "I-activate ulit ang pattern na ito?")) {
+                            await updateDoc(doc(db, 'scamPatterns', d.id), { isActive: !isActive });
+                            loadPatterns();
+                        }
                     });
-                    td6.appendChild(btn);
+                    td6.appendChild(toggleBtn);
 
                     const editBtn = document.createElement('button');
                     editBtn.className = 'yellow';
@@ -457,17 +461,6 @@
                     });
                     td6.appendChild(editBtn);
 
-                    const delBtn = document.createElement('button');
-                    delBtn.className = 'pink';
-                    delBtn.textContent = 'Tanggalin';
-                    delBtn.addEventListener('click', async () => {
-                        if (confirm("Sigurado ka bang gusto mong tanggalin ang pattern na ito?")) {
-                            await deleteDoc(doc(db, 'scamPatterns', d.id));
-                            loadPatterns();
-                        }
-                    });
-                    td6.appendChild(delBtn);
-
                     tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5); tr.appendChild(td6);
                     tbody.appendChild(tr);
                 });
@@ -476,7 +469,7 @@
             }
         }
 
-        // Official Contacts
+        // Official Contacts (Supports Edit and I-deactivate / I-activate ulit only, no permanent delete)
         const contactForm = document.getElementById('contact-form');
         contactForm.addEventListener('submit', async e => {
             e.preventDefault();
@@ -514,14 +507,17 @@
                     td5.style.gap = '8px';
                     td5.style.flexWrap = 'wrap';
 
-                    const btn = document.createElement('button');
-                    btn.className = data.isActive !== false ? 'pink' : 'outline';
-                    btn.textContent = data.isActive !== false ? 'Deactivate' : 'Activate';
-                    btn.addEventListener('click', async () => {
-                        await updateDoc(doc(db, 'officialContacts', d.id), { isActive: data.isActive === false });
-                        loadContacts();
+                    const isActive = data.isActive !== false;
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = isActive ? 'pink' : 'outline';
+                    toggleBtn.textContent = isActive ? 'I-deactivate' : 'I-activate ulit';
+                    toggleBtn.addEventListener('click', async () => {
+                        if (confirm(isActive ? "I-deactivate ang contact na ito?" : "I-activate ulit ang contact na ito?")) {
+                            await updateDoc(doc(db, 'officialContacts', d.id), { isActive: !isActive });
+                            loadContacts();
+                        }
                     });
-                    td5.appendChild(btn);
+                    td5.appendChild(toggleBtn);
 
                     const editBtn = document.createElement('button');
                     editBtn.className = 'yellow';
@@ -540,17 +536,6 @@
                         }
                     });
                     td5.appendChild(editBtn);
-
-                    const delBtn = document.createElement('button');
-                    delBtn.className = 'pink';
-                    delBtn.textContent = 'Tanggalin';
-                    delBtn.addEventListener('click', async () => {
-                        if (confirm("Sigurado ka bang gusto mong tanggalin ang contact na ito?")) {
-                            await deleteDoc(doc(db, 'officialContacts', d.id));
-                            loadContacts();
-                        }
-                    });
-                    td5.appendChild(delBtn);
 
                     tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
                     tbody.appendChild(tr);

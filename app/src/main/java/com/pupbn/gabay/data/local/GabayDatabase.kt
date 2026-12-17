@@ -1,4 +1,4 @@
-// Room database instance for Gabay version 2 with robust onCreate and onDestructiveMigration seeding and duplicate prevention.
+// Room database instance for Gabay version 3 with migration 2->3 adding remoteId column for stable Firestore document ID sync.
 package com.pupbn.gabay.data.local
 
 import android.content.Context
@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.pupbn.gabay.data.local.dao.ScamDao
 import com.pupbn.gabay.data.local.entity.*
@@ -23,7 +24,7 @@ import kotlinx.coroutines.launch
         GuideStepEntity::class,
         CheckCountEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class GabayDatabase : RoomDatabase() {
@@ -33,6 +34,12 @@ abstract class GabayDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: GabayDatabase? = null
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE ScamNumber ADD COLUMN remoteId TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getDatabase(context: Context): GabayDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -40,6 +47,7 @@ abstract class GabayDatabase : RoomDatabase() {
                     GabayDatabase::class.java,
                     "gabay_db"
                 )
+                    .addMigrations(MIGRATION_2_3)
                     .fallbackToDestructiveMigration(false)
                     .addCallback(GabayDatabaseCallback(context.applicationContext))
                     .build()
@@ -78,7 +86,7 @@ abstract class GabayDatabase : RoomDatabase() {
 
                 // 8 Sample Scam Numbers (09000000001 to 09000000008)
                 for (i in 1..8) {
-                    dao.insertScamNumber(ScamNumberEntity(phoneNumber = "0900000000$i", note = "SAMPLE ONLY"))
+                    dao.insertScamNumber(ScamNumberEntity(remoteId = "seed-$i", phoneNumber = "0900000000$i", note = "SAMPLE ONLY"))
                 }
 
                 // Official Contacts

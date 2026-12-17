@@ -65,6 +65,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.material)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.firestore)
