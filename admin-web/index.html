@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabay Admin Dashboard</title>
+    <style>
+        :root {
+            --gabay-blue: #0A6CFF;
+            --gabay-yellow: #FFC400;
+            --gabay-pink: #FF2E93;
+            --gabay-navy: #101B3B;
+            --gabay-bg: #F4F7FF;
+            --gabay-border: #C9D3EE;
+            --gabay-muted: #3A4770;
+            --white: #FFFFFF;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--gabay-bg);
+            color: var(--gabay-navy);
+            margin: 0;
+            padding: 0;
+            font-size: 18px;
+        }
+        header {
+            background-color: var(--white);
+            border-bottom: 3px solid var(--gabay-border);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1, h2, h3 {
+            color: var(--gabay-navy);
+            margin-top: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .card {
+            background-color: var(--white);
+            border: 3px solid var(--gabay-border);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        button {
+            background-color: var(--gabay-blue);
+            color: var(--white);
+            border: 3px solid var(--gabay-navy);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button.yellow {
+            background-color: var(--gabay-yellow);
+            color: var(--gabay-navy);
+        }
+        button.pink {
+            background-color: var(--gabay-pink);
+            color: var(--gabay-navy);
+        }
+        button.outline {
+            background-color: var(--white);
+            color: var(--gabay-navy);
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 3px solid var(--gabay-navy);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            box-sizing: border-box;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        th, td {
+            border: 2px solid var(--gabay-border);
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: var(--gabay-bg);
+        }
+        .hidden {
+            display: none !important;
+        }
+        .flex {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--white);
+            border: 3px solid var(--gabay-border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--gabay-blue);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="flex">
+            <h1 style="margin:0;">Gabay Admin</h1>
+        </div>
+        <div id="auth-header" class="hidden">
+            <span id="user-email" style="margin-right: 16px; font-weight: bold;"></span>
+            <button class="outline" id="logout-btn">Mag-logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- LOGIN VIEW -->
+        <div id="login-view" class="card" style="max-width: 480px; margin: 40px auto;">
+            <h2>Admin Login</h2>
+            <form id="login-form">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" required placeholder="admin@gabay.ph">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" required placeholder="••••••••">
+                <button type="submit" style="width: 100%;">Mag-login</button>
+            </form>
+            <p id="login-error" style="color: var(--gabay-pink); margin-top: 12px;"></p>
+        </div>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboard-view" class="hidden">
+            <div class="card">
+                <h2>Dashboard</h2>
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card">
+                        <div>Check Ngayon (Today)</div>
+                        <div class="stat-value" id="stat-today">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div>Kabuuang Scam Numbers</div>
+                        <div class="stat-value" id="stat-scams">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS / SECTIONS -->
+            <div class="card">
+                <div class="flex" style="margin-bottom: 20px; flex-wrap: wrap; gap: 8px;">
+                    <button class="outline tab-btn active" data-target="tab-numbers">Scam Numbers</button>
+                    <button class="outline tab-btn" data-target="tab-patterns">Patterns</button>
+                    <button class="outline tab-btn" data-target="tab-contacts">Official Contacts</button>
+                    <button class="outline tab-btn" data-target="tab-checks">Recent Checks</button>
+                </div>
+
+                <!-- TAB 1: SCAM NUMBERS -->
+                <div id="tab-numbers" class="tab-content">
+                    <h3>Magdagdag ng Scam Number</h3>
+                    <form id="number-form">
+                        <input type="text" id="num-phone" placeholder="Numero (e.g., 09123456789)" required>
+                        <input type="text" id="num-note" placeholder="Nota / Deskripsyon">
+                        <button type="submit">Magdagdag ng Numero</button>
+                    </form>
+                    <h3>Mga Scam Number</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Numero</th><th>Nota</th><th>Status</th><th>Aksyon</th></tr>
+                        </thead>
+                        <tbody id="numbers-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- TAB 2: PATTERNS -->
+                <div id="tab-patterns" class="tab-content hidden">
+                    <h3>Magdagdag ng Scam Pattern</h3>
+                    <form id="pattern-form">
+                        <input type="text" id="pat-code" placeholder="Scam Type Code (e.g. S1)" required>
+                        <input type="text" id="pat-type" placeholder="Pattern Type (keyword / domain)" required>
+                        <input type="text" id="pat-text" placeholder="Pattern Text" required>
+                        <input type="number" id="pat-severity" placeholder="Severity (1-3)" value="3" required>
+                        <textarea id="pat-reason" placeholder="Dahilan sa Filipino" required></textarea>
+                        <button type="submit">Magdagdag ng Pattern</button>
+                    </form>
+                    <h3>Mga Pattern</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Code</th><th>Uri</th><th>Teksto</th><th>Severity</th><th>Status</th><th>Aksyon</th></tr>
+                        </thead>
+                        <tbody id="patterns-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- TAB 3: OFFICIAL CONTACTS -->
+                <div id="tab-contacts" class="tab-content hidden">
+                    <h3>Magdagdag ng Opisyal na Contact</h3>
+                    <form id="contact-form">
+                        <input type="text" id="con-name" placeholder="Pangalan (e.g. GCash)" required>
+                        <select id="con-category">
+                            <option value="Bank">Bank</option>
+                            <option value="EWallet">EWallet</option>
+                            <option value="Agency">Agency</option>
+                        </select>
+                        <input type="text" id="con-phone" placeholder="Numero (e.g. 2882)" required>
+                        <input type="text" id="con-url" placeholder="Source URL">
+                        <button type="submit">Magdagdag ng Contact</button>
+                    </form>
+                    <h3>Mga Opisyal na Contact</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Pangalan</th><th>Kategorya</th><th>Numero</th><th>Status</th><th>Aksyon</th></tr>
+                        </thead>
+                        <tbody id="contacts-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- TAB 4: RECENT CHECKS -->
+                <div id="tab-checks" class="tab-content hidden">
+                    <h3>Mga Huling Check (Type, Result, Time)</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Uri</th><th>Resulta</th><th>Oras</th></tr>
+                        </thead>
+                        <tbody id="checks-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { firebaseConfig } from './firebase-config.js';
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // DOM elements
+        const loginView = document.getElementById('login-view');
+        const dashboardView = document.getElementById('dashboard-view');
+        const authHeader = document.getElementById('auth-header');
+        const userEmailSpan = document.getElementById('user-email');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // Auth state
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                loginView.classList.add('hidden');
+                dashboardView.classList.remove('hidden');
+                authHeader.classList.remove('hidden');
+                userEmailSpan.textContent = user.email;
+                loadDashboardData();
+            } else {
+                loginView.classList.remove('hidden');
+                dashboardView.classList.add('hidden');
+                authHeader.classList.add('hidden');
+            }
+        });
+
+        loginForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            loginError.textContent = '';
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (err) {
+                loginError.textContent = "Mali ang email o password.";
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => signOut(auth));
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.target).classList.remove('hidden');
+            });
+        });
+
+        // Load Dashboard Data
+        async function loadDashboardData() {
+            loadNumbers();
+            loadPatterns();
+            loadContacts();
+            loadChecks();
+        }
+
+        // Scam Numbers (Supports Edit, Deactivate/Activate, and permanent delete with specific confirm text)
+        const numberForm = document.getElementById('number-form');
+        numberForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const phone = document.getElementById('num-phone').value;
+            const note = document.getElementById('num-note').value;
+            try {
+                await addDoc(collection(db, 'scamNumbers'), {
+                    phoneNumber: phone,
+                    note: note,
+                    isActive: true,
+                    addedAt: serverTimestamp()
+                });
+                numberForm.reset();
+                loadNumbers();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
+
+        async function loadNumbers() {
+            const tbody = document.getElementById('numbers-tbody');
+            tbody.textContent = '';
+            try {
+                const snapshot = await getDocs(collection(db, 'scamNumbers'));
+                document.getElementById('stat-scams').textContent = snapshot.size;
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    const tr = document.createElement('tr');
+
+                    const td1 = document.createElement('td');
+                    td1.textContent = data.phoneNumber || '';
+                    const td2 = document.createElement('td');
+                    td2.textContent = data.note || '';
+                    const td3 = document.createElement('td');
+                    td3.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
+                    const td4 = document.createElement('td');
+                    td4.style.display = 'flex';
+                    td4.style.gap = '8px';
+                    td4.style.flexWrap = 'wrap';
+
+                    const btn = document.createElement('button');
+                    btn.className = data.isActive !== false ? 'pink' : 'outline';
+                    btn.textContent = data.isActive !== false ? 'Deactivate' : 'Activate';
+                    btn.addEventListener('click', async () => {
+                        await updateDoc(doc(db, 'scamNumbers', d.id), { isActive: data.isActive === false });
+                        loadNumbers();
+                    });
+                    td4.appendChild(btn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newNote = prompt("Bagong nota/deskripsyon:", data.note || "");
+                        if (newNote !== null) {
+                            await updateDoc(doc(db, 'scamNumbers', d.id), { note: newNote });
+                            loadNumbers();
+                        }
+                    });
+                    td4.appendChild(editBtn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'pink';
+                    delBtn.textContent = 'Burahin';
+                    delBtn.addEventListener('click', async () => {
+                        const numStr = data.phoneNumber || "09XX";
+                        if (confirm(`Burahin nang tuluyan ang ${numStr}...? Hindi na ito maibabalik.`)) {
+                            await deleteDoc(doc(db, 'scamNumbers', d.id));
+                            loadNumbers();
+                        }
+                    });
+                    td4.appendChild(delBtn);
+
+                    tr.appendChild(td1);
+                    tr.appendChild(td2);
+                    tr.appendChild(td3);
+                    tr.appendChild(td4);
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Patterns (Supports Edit and I-deactivate / I-activate ulit only, no permanent delete)
+        const patternForm = document.getElementById('pattern-form');
+        patternForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, 'scamPatterns'), {
+                    scamTypeCode: document.getElementById('pat-code').value,
+                    patternType: document.getElementById('pat-type').value,
+                    patternText: document.getElementById('pat-text').value,
+                    severity: Number(document.getElementById('pat-severity').value),
+                    reasonFil: document.getElementById('pat-reason').value,
+                    isActive: true
+                });
+                patternForm.reset();
+                loadPatterns();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
+
+        async function loadPatterns() {
+            const tbody = document.getElementById('patterns-tbody');
+            tbody.textContent = '';
+            try {
+                const snapshot = await getDocs(collection(db, 'scamPatterns'));
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    const tr = document.createElement('tr');
+
+                    const td1 = document.createElement('td'); td1.textContent = data.scamTypeCode || '';
+                    const td2 = document.createElement('td'); td2.textContent = data.patternType || '';
+                    const td3 = document.createElement('td'); td3.textContent = data.patternText || '';
+                    const td4 = document.createElement('td'); td4.textContent = data.severity || '';
+                    const td5 = document.createElement('td'); td5.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
+                    const td6 = document.createElement('td');
+                    td6.style.display = 'flex';
+                    td6.style.gap = '8px';
+                    td6.style.flexWrap = 'wrap';
+
+                    const isActive = data.isActive !== false;
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = isActive ? 'pink' : 'outline';
+                    toggleBtn.textContent = isActive ? 'I-deactivate' : 'I-activate ulit';
+                    toggleBtn.addEventListener('click', async () => {
+                        if (confirm(isActive ? "I-deactivate ang pattern na ito?" : "I-activate ulit ang pattern na ito?")) {
+                            await updateDoc(doc(db, 'scamPatterns', d.id), { isActive: !isActive });
+                            loadPatterns();
+                        }
+                    });
+                    td6.appendChild(toggleBtn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newReason = prompt("Bagong dahilan sa Filipino:", data.reasonFil || "");
+                        const newSeverity = prompt("Bagong severity (1-3):", data.severity || 3);
+                        if (newReason !== null) {
+                            await updateDoc(doc(db, 'scamPatterns', d.id), {
+                                reasonFil: newReason,
+                                severity: Number(newSeverity) || 3
+                            });
+                            loadPatterns();
+                        }
+                    });
+                    td6.appendChild(editBtn);
+
+                    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5); tr.appendChild(td6);
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Official Contacts (Supports Edit and I-deactivate / I-activate ulit only, no permanent delete)
+        const contactForm = document.getElementById('contact-form');
+        contactForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, 'officialContacts'), {
+                    name: document.getElementById('con-name').value,
+                    category: document.getElementById('con-category').value,
+                    phoneNumber: document.getElementById('con-phone').value,
+                    sourceUrl: document.getElementById('con-url').value,
+                    isVerified: false,
+                    isActive: true
+                });
+                contactForm.reset();
+                loadContacts();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
+
+        async function loadContacts() {
+            const tbody = document.getElementById('contacts-tbody');
+            tbody.textContent = '';
+            try {
+                const snapshot = await getDocs(collection(db, 'officialContacts'));
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    const tr = document.createElement('tr');
+
+                    const td1 = document.createElement('td'); td1.textContent = data.name || '';
+                    const td2 = document.createElement('td'); td2.textContent = data.category || '';
+                    const td3 = document.createElement('td'); td3.textContent = data.phoneNumber || '';
+                    const td4 = document.createElement('td'); td4.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
+                    const td5 = document.createElement('td');
+                    td5.style.display = 'flex';
+                    td5.style.gap = '8px';
+                    td5.style.flexWrap = 'wrap';
+
+                    const isActive = data.isActive !== false;
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = isActive ? 'pink' : 'outline';
+                    toggleBtn.textContent = isActive ? 'I-deactivate' : 'I-activate ulit';
+                    toggleBtn.addEventListener('click', async () => {
+                        if (confirm(isActive ? "I-deactivate ang contact na ito?" : "I-activate ulit ang contact na ito?")) {
+                            await updateDoc(doc(db, 'officialContacts', d.id), { isActive: !isActive });
+                            loadContacts();
+                        }
+                    });
+                    td5.appendChild(toggleBtn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newName = prompt("Bagong pangalan:", data.name || "");
+                        const newPhone = prompt("Bagong numero:", data.phoneNumber || "");
+                        const newUrl = prompt("Bagong source URL:", data.sourceUrl || "");
+                        if (newName !== null && newPhone !== null) {
+                            await updateDoc(doc(db, 'officialContacts', d.id), {
+                                name: newName,
+                                phoneNumber: newPhone,
+                                sourceUrl: newUrl || ""
+                            });
+                            loadContacts();
+                        }
+                    });
+                    td5.appendChild(editBtn);
+
+                    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Recent Checks & Today count
+        async function loadChecks() {
+            const tbody = document.getElementById('checks-tbody');
+            tbody.textContent = '';
+            try {
+                const q = query(collection(db, 'checkCounts'), orderBy('checkedAt', 'desc'), limit(50));
+                const snapshot = await getDocs(q);
+                let todayCount = 0;
+                const now = new Date();
+
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    const tr = document.createElement('tr');
+
+                    const td1 = document.createElement('td'); td1.textContent = data.checkType || '';
+                    const td2 = document.createElement('td'); td2.textContent = data.result || '';
+                    const td3 = document.createElement('td');
+
+                    let timeStr = '';
+                    if (data.checkedAt && data.checkedAt.toDate) {
+                        const date = data.checkedAt.toDate();
+                        timeStr = date.toLocaleString();
+                        if (date.toDateString() === now.toDateString()) {
+                            todayCount++;
+                        }
+                    }
+                    td3.textContent = timeStr;
+
+                    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+                    tbody.appendChild(tr);
+                });
+                document.getElementById('stat-today').textContent = todayCount;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>

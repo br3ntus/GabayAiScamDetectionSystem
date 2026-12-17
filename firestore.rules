@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Public read on lists; admin write rules per collection
+    match /scamNumbers/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /scamPatterns/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /officialContacts/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /guides/{guideType} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // checkCounts: create only, restricted keys, valid values, checkedAt == request.time. Read only for admins.
+    match /checkCounts/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['checkType', 'result', 'layer', 'checkedAt'])
+                    && request.resource.data.checkType in ['Message', 'Number']
+                    && request.resource.data.result in ['MukhangAyos', 'MagIngat', 'Scam', 'WalangRecord']
+                    && request.resource.data.layer in ['Rules', 'AI', 'NumberList']
+                    && request.resource.data.checkedAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // admins collection: no client access
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -21,8 +21,26 @@ interface ScamDao {
     @Query("SELECT g.title, g.guideType, g.footerNote, s.stepNo, s.instruction, s.sourceUrl FROM Guide g JOIN GuideStep s ON s.guideId = g.guideId WHERE g.guideType = :guideType ORDER BY s.stepNo")
     suspend fun getGuideSteps(guideType: String): List<GuideStepInfo>
 
+    @Query("SELECT scamTypeId FROM ScamType WHERE code = :code")
+    suspend fun getScamTypeId(code: String): Long?
+
+    @Query("DELETE FROM OfficialContact")
+    suspend fun clearOfficialContacts()
+
+    @Query("DELETE FROM ScamPattern")
+    suspend fun clearScamPatterns()
+
+    @Query("DELETE FROM GuideStep")
+    suspend fun clearGuideSteps()
+
+    @Query("DELETE FROM Guide")
+    suspend fun clearGuides()
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCheckLog(log: CheckCountEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertScamNumber(number: ScamNumberEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertScamType(type: ScamTypeEntity): Long

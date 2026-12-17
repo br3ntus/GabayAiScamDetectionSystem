@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -25,7 +26,6 @@ android {
         versionName = "1.0"
         buildConfigField("String", "GEMINI_API_KEY", "\"${localProps.getProperty("GEMINI_API_KEY", "")}\"")
         buildConfigField("String", "GABAY_API_URL", "\"${localProps.getProperty("GABAY_API_URL", "")}\"")
-        buildConfigField("String", "DEBUG_TEST_SCAM_NUMBER", "\"${localProps.getProperty("DEBUG_TEST_SCAM_NUMBER", "")}\"")
         buildConfigField("String", "DEBUG_TEST_SCAM_NUMBER", "\"${localProps.getProperty("DEBUG_TEST_SCAM_NUMBER", "")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -65,6 +65,10 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.material)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.firestore)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
