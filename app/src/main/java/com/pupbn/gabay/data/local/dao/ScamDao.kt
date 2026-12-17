@@ -21,6 +21,9 @@ interface ScamDao {
     @Query("SELECT g.title, g.guideType, g.footerNote, s.stepNo, s.instruction, s.sourceUrl FROM Guide g JOIN GuideStep s ON s.guideId = g.guideId WHERE g.guideType = :guideType ORDER BY s.stepNo")
     suspend fun getGuideSteps(guideType: String): List<GuideStepInfo>
 
+    @Query("SELECT scamTypeId FROM ScamType WHERE code = :code")
+    suspend fun getScamTypeId(code: String): Long?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCheckLog(log: CheckCountEntity): Long
 

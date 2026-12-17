@@ -1,11 +1,14 @@
-// Engine implementing rules layer and Gemini AI layer with system instructions, delimiters, header API key, and strict MagIngat fallback (FR-03, FR-04, FR-05, FR-18).
+// Engine implementing rules layer and Gemini AI layer with system instructions, delimiters, header API key, and strict MagIngat fallback (FR-03, FR-04, FR-05, FR-18, Phase 8 Firestore checkCount sync).
 package com.pupbn.gabay.data.checker
 
 import android.util.Log
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 import com.pupbn.gabay.BuildConfig
 import com.pupbn.gabay.data.local.dao.ScamDao
 import com.pupbn.gabay.data.local.entity.CheckCountEntity
 import com.pupbn.gabay.data.local.entity.ScamPatternEntity
+import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -172,7 +175,6 @@ class MessageCheckerEngine(private val scamDao: ScamDao) {
                 val label = parsedObj["label"]?.jsonPrimitive?.content ?: "MagIngat"
                 val reason = parsedObj["reason_fil"]?.jsonPrimitive?.content ?: "Mag-ingat sa mensaheng ito."
 
-                // Unknown or malformed AI labels must become MagIngat, never MukhangAyos
                 val normalizedLabel = when (label) {
                     "Scam" -> "Scam"
                     "MukhangAyos" -> "MukhangAyos"
@@ -197,6 +199,15 @@ class MessageCheckerEngine(private val scamDao: ScamDao) {
                 isSynced = false
             )
             scamDao.insertCheckLog(checkLog)
+
+            val firestore = FirebaseFirestore.getInstance()
+            val data = mapOf(
+                "checkType" to type,
+                "result" to result,
+                "layer" to layer,
+                "checkedAt" to FieldValue.serverTimestamp()
+            )
+            firestore.collection("checkCounts").add(data).await()
         } catch (e: Exception) {
             Log.e("MessageCheckerEngine", "Failed to save check log", e)
         }
