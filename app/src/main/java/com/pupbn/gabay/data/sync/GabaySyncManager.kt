@@ -1,8 +1,9 @@
-// Sync manager to synchronize scam database and check logs with Firestore (Phase 8).
+// Sync manager to synchronize scam database and check logs with Firestore (Phase 8), mirroring Firestore collections in Room transactions and enforcing hasSyncedOnce guard.
 package com.pupbn.gabay.data.sync
 
 import android.content.Context
 import android.util.Log
+import androidx.room.withTransaction
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.pupbn.gabay.data.local.GabayDatabase
@@ -20,106 +21,144 @@ class GabaySyncManager(private val context: Context) {
                 val db = GabayDatabase.getDatabase(context)
                 val dao = db.scamDao()
 
-                // If Room is empty, run seed first
-                if (dao.getAllOfficialContacts().isEmpty()) {
-                    GabayDatabase.seedDatabaseIfEmpty(dao)
-                }
+                // 1. Scam Numbers Mirror
+                val numbersSnapshot = firestore.collection("scamNumbers").get().await()
+                if (numbersSnapshot != null && !numbersSnapshot.isEmpty) {
+                    val allDocs = numbersSnapshot.documents
+                    val activeDocs = allDocs.filter { it.getBoolean("isActive") == true }
+                    val activeIds = activeDocs.map { it.id }
 
-                // Fetch scamNumbers where isActive == true
-                val numbersSnapshot = firestore.collection("scamNumbers")
-                    .whereEqualTo("isActive", true)
-                    .get()
-                    .await()
-
-                if (!numbersSnapshot.isEmpty) {
-                    for (doc in numbersSnapshot.documents) {
-                        val phone = doc.getString("phoneNumber") ?: continue
-                        val note = doc.getString("note")
-                        dao.insertScamNumber(ScamNumberEntity(phoneNumber = phone, note = note))
-                    }
-                }
-
-                // Fetch scamPatterns where isActive == true
-                val patternsSnapshot = firestore.collection("scamPatterns")
-                    .whereEqualTo("isActive", true)
-                    .get()
-                    .await()
-
-                if (!patternsSnapshot.isEmpty) {
-                    for (doc in patternsSnapshot.documents) {
-                        val typeCode = doc.getString("scamTypeCode") ?: "S1"
-                        val patternType = doc.getString("patternType") ?: "keyword"
-                        val patternText = doc.getString("patternText") ?: ""
-                        val severity = doc.getLong("severity")?.toInt() ?: 1
-                        val reasonFil = doc.getString("reasonFil") ?: ""
-
-                        var typeId = dao.getScamTypeId(typeCode)
-                        if (typeId == null) {
-                            dao.insertScamType(ScamTypeEntity(code = typeCode, description = typeCode))
-                            typeId = dao.getScamTypeId(typeCode) ?: 1L
+                    db.withTransaction {
+                        if (activeIds.isNotEmpty()) {
+                            dao.deleteScamNumbersNotIn(activeIds)
+                        } else {
+                            dao.deleteAllScamNumbers()
                         }
-
-                        dao.insertScamPattern(
-                            ScamPatternEntity(
-                                scamTypeId = typeId,
-                                patternType = patternType,
-                                patternText = patternText,
-                                severity = severity,
-                                reasonFil = reasonFil
+                        for (doc in activeDocs) {
+                            val remoteId = doc.id
+                            val phone = doc.getString("phoneNumber") ?: continue
+                            val note = doc.getString("note")
+                            dao.upsertScamNumber(
+                                ScamNumberEntity(
+                                    remoteId = remoteId,
+                                    phoneNumber = phone,
+                                    note = note,
+                                    isActive = true
+                                )
                             )
-                        )
+                        }
                     }
                 }
 
-                // Fetch officialContacts where isActive == true
-                val contactsSnapshot = firestore.collection("officialContacts")
-                    .whereEqualTo("isActive", true)
-                    .get()
-                    .await()
+                // 2. Scam Patterns Mirror
+                val patternsSnapshot = firestore.collection("scamPatterns").get().await()
+                if (patternsSnapshot != null && !patternsSnapshot.isEmpty) {
+                    val allDocs = patternsSnapshot.documents
+                    val activeDocs = allDocs.filter { it.getBoolean("isActive") == true }
+                    val activeIds = activeDocs.map { it.id }
 
-                if (!contactsSnapshot.isEmpty) {
-                    for (doc in contactsSnapshot.documents) {
-                        val name = doc.getString("name") ?: continue
-                        val category = doc.getString("category") ?: "Agency"
-                        val phoneNumber = doc.getString("phoneNumber") ?: ""
-                        val sourceUrl = doc.getString("sourceUrl") ?: ""
-                        val isVerified = doc.getBoolean("isVerified") ?: false
+                    db.withTransaction {
+                        if (activeIds.isNotEmpty()) {
+                            dao.deleteScamPatternsNotIn(activeIds)
+                        } else {
+                            dao.deleteAllScamPatterns()
+                        }
+                        for (doc in activeDocs) {
+                            val remoteId = doc.id
+                            val typeCode = doc.getString("scamTypeCode") ?: "S1"
+                            val patternType = doc.getString("patternType") ?: "keyword"
+                            val patternText = doc.getString("patternText") ?: ""
+                            val severity = doc.getLong("severity")?.toInt() ?: 1
+                            val reasonFil = doc.getString("reasonFil") ?: ""
 
-                        dao.insertOfficialContact(
-                            OfficialContactEntity(
-                                name = name,
-                                category = category,
-                                phoneNumber = phoneNumber,
-                                sourceUrl = sourceUrl,
-                                verifiedOn = "2026-11-29",
-                                isVerified = isVerified
+                            var typeId = dao.getScamTypeId(typeCode)
+                            if (typeId == null) {
+                                dao.insertScamType(ScamTypeEntity(code = typeCode, description = typeCode))
+                                typeId = dao.getScamTypeId(typeCode) ?: 1L
+                            }
+
+                            dao.upsertScamPattern(
+                                ScamPatternEntity(
+                                    remoteId = remoteId,
+                                    scamTypeId = typeId,
+                                    patternType = patternType,
+                                    patternText = patternText,
+                                    severity = severity,
+                                    reasonFil = reasonFil,
+                                    isActive = true
+                                )
                             )
-                        )
+                        }
                     }
                 }
 
-                // Fetch guides (report, block)
-                for (guideType in listOf("report", "block")) {
-                    val guideDoc = firestore.collection("guides").document(guideType).get().await()
-                    if (guideDoc.exists()) {
-                        val title = guideDoc.getString("title") ?: "Gabay"
-                        val footerNote = guideDoc.getString("footerNote")
-                        val typeEnum = if (guideType == "report") "Report" else "Block"
+                // 3. Official Contacts Mirror
+                val contactsSnapshot = firestore.collection("officialContacts").get().await()
+                if (contactsSnapshot != null && !contactsSnapshot.isEmpty) {
+                    val allDocs = contactsSnapshot.documents
+                    val activeDocs = allDocs.filter { it.getBoolean("isActive") == true }
+                    val activeIds = activeDocs.map { it.id }
 
-                        val guideId = dao.insertGuide(GuideEntity(guideType = typeEnum, title = title, footerNote = footerNote))
+                    db.withTransaction {
+                        if (activeIds.isNotEmpty()) {
+                            dao.deleteOfficialContactsNotIn(activeIds)
+                        } else {
+                            dao.deleteAllOfficialContacts()
+                        }
+                        for (doc in activeDocs) {
+                            val remoteId = doc.id
+                            val name = doc.getString("name") ?: continue
+                            val category = doc.getString("category") ?: "Agency"
+                            val phoneNumber = doc.getString("phoneNumber") ?: ""
+                            val sourceUrl = doc.getString("sourceUrl") ?: ""
+                            val isVerified = doc.getBoolean("isVerified") ?: false
+
+                            dao.upsertOfficialContact(
+                                OfficialContactEntity(
+                                    remoteId = remoteId,
+                                    name = name,
+                                    category = category,
+                                    phoneNumber = phoneNumber,
+                                    sourceUrl = sourceUrl,
+                                    verifiedOn = "2026-11-29",
+                                    isVerified = isVerified,
+                                    isActive = true
+                                )
+                            )
+                        }
+                    }
+                }
+
+                // 4. Guides Mirror
+                for ((guideKey, guideTypeEnum) in listOf("report" to "Report", "block" to "Block")) {
+                    val guideDoc = firestore.collection("guides").document(guideKey).get().await()
+                    if (guideDoc != null && guideDoc.exists()) {
                         @Suppress("UNCHECKED_CAST")
                         val steps = guideDoc.get("steps") as? List<Map<String, Any>>
-                        steps?.forEach { stepMap ->
-                            val stepNo = (stepMap["stepNo"] as? Long)?.toInt() ?: 1
-                            val instruction = stepMap["instruction"] as? String ?: ""
-                            val sourceUrl = stepMap["sourceUrl"] as? String
-                            dao.insertGuideStep(GuideStepEntity(guideId = guideId, stepNo = stepNo, instruction = instruction, sourceUrl = sourceUrl))
+                        if (steps != null && steps.isNotEmpty()) {
+                            val title = guideDoc.getString("title") ?: "Gabay"
+                            val footerNote = guideDoc.getString("footerNote")
+
+                            db.withTransaction {
+                                val guideId = dao.insertGuide(GuideEntity(guideType = guideTypeEnum, title = title, footerNote = footerNote))
+                                dao.clearGuideStepsForGuide(guideTypeEnum)
+                                steps.forEachIndexed { index, stepMap ->
+                                    val stepNo = (stepMap["stepNo"] as? Long)?.toInt() ?: (index + 1)
+                                    val instruction = stepMap["instruction"] as? String ?: ""
+                                    val sourceUrl = stepMap["sourceUrl"] as? String
+                                    dao.insertGuideStep(GuideStepEntity(guideId = guideId, stepNo = stepNo, instruction = instruction, sourceUrl = sourceUrl))
+                                }
+                            }
                         }
                     }
                 }
 
+                // Set hasSyncedOnce = true
+                val prefs = context.getSharedPreferences("gabay_prefs", Context.MODE_PRIVATE)
+                prefs.edit().putBoolean("has_synced_once", true).apply()
+
             } catch (e: Exception) {
-                Log.e("GabaySyncManager", "Firestore sync failed, keeping local Room data", e)
+                Log.e("GabaySyncManager", "Firestore sync failed or threw exception, leaving local data unchanged", e)
             }
         }
     }

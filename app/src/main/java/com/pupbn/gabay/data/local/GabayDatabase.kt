@@ -1,4 +1,4 @@
-// Room database instance for Gabay version 3 with exportSchema = true, migration 2->3 adding nullable remoteId and unique index, and robust callbacks.
+// Room database instance for Gabay version 4 with exportSchema = true, migration 3->4 adding remoteId to OfficialContact and ScamPattern, and hasSyncedOnce seeding guard.
 package com.pupbn.gabay.data.local
 
 import android.content.Context
@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
         GuideStepEntity::class,
         CheckCountEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class GabayDatabase : RoomDatabase() {
@@ -41,6 +41,15 @@ abstract class GabayDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE OfficialContact ADD COLUMN remoteId TEXT")
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_OfficialContact_remoteId ON OfficialContact(remoteId)")
+                database.execSQL("ALTER TABLE ScamPattern ADD COLUMN remoteId TEXT")
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_ScamPattern_remoteId ON ScamPattern(remoteId)")
+            }
+        }
+
         fun getDatabase(context: Context): GabayDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -48,7 +57,7 @@ abstract class GabayDatabase : RoomDatabase() {
                     GabayDatabase::class.java,
                     "gabay_db"
                 )
-                    .addMigrations(MIGRATION_2_3)
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
                     .fallbackToDestructiveMigration(false)
                     .addCallback(GabayDatabaseCallback(context.applicationContext))
                     .build()
@@ -57,7 +66,10 @@ abstract class GabayDatabase : RoomDatabase() {
             }
         }
 
-        suspend fun seedDatabaseIfEmpty(dao: ScamDao) {
+        suspend fun seedDatabaseIfEmpty(context: Context, dao: ScamDao) {
+            val prefs = context.getSharedPreferences("gabay_prefs", Context.MODE_PRIVATE)
+            if (prefs.getBoolean("has_synced_once", false)) return
+
             try {
                 val existingContacts = dao.getAllOfficialContacts()
                 if (existingContacts.isNotEmpty()) return
@@ -70,20 +82,20 @@ abstract class GabayDatabase : RoomDatabase() {
                 val s9 = dao.insertScamType(ScamTypeEntity(code = "S9", description = "Fake romantic or friendly contact"))
 
                 // Scam Patterns
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s3, patternType = "keyword", patternText = "OTP", severity = 3, reasonFil = "Humihingi ng OTP. Hindi ito hihingin ng totoong bangko."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s1, patternType = "keyword", patternText = "claim your prize", severity = 2, reasonFil = "Nagsasabing may premyo ka."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s1, patternType = "domain", patternText = "bit.ly", severity = 1, reasonFil = "Pinaikling link. Hindi makita kung saan papunta."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-1", scamTypeId = s3, patternType = "keyword", patternText = "OTP", severity = 3, reasonFil = "Humihingi ng OTP. Hindi ito hihingin ng totoong bangko."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-2", scamTypeId = s1, patternType = "keyword", patternText = "claim your prize", severity = 2, reasonFil = "Nagsasabing may premyo ka."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-3", scamTypeId = s1, patternType = "domain", patternText = "bit.ly", severity = 1, reasonFil = "Pinaikling link. Hindi makita kung saan papunta."))
 
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s2, patternType = "keyword", patternText = "i-verify ang account", severity = 3, reasonFil = "Pinipilit kang i-verify ang account sa kahina-hinalang link."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s2, patternType = "keyword", patternText = "banned", severity = 2, reasonFil = "Nagbabalang maba-block o ma-suspend ang iyong account."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s1, patternType = "keyword", patternText = "congratulations", severity = 2, reasonFil = "Puro papuri at premyo na kadalasang panlilinlang."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s5, patternType = "keyword", patternText = "emergency", severity = 3, reasonFil = "Nagpapanggap na kamag-anak na may emergency para humingi ng pera."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s1, patternType = "keyword", patternText = "free money", severity = 3, reasonFil = "Nangangako ng libreng pera o ayuda kapalit ng impormasyon."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s3, patternType = "keyword", patternText = "password", severity = 3, reasonFil = "Humihingi ng password o MPIN."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s1, patternType = "domain", patternText = "tinyurl.com", severity = 1, reasonFil = "Pinaikling link na maaaring mapanganib."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s2, patternType = "keyword", patternText = "kuryente", severity = 2, reasonFil = "Nagbabalang maputulan ng kuryente."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s2, patternType = "keyword", patternText = "padala", severity = 2, reasonFil = "May isyu daw sa padala o package."))
-                dao.insertScamPattern(ScamPatternEntity(scamTypeId = s9, patternType = "keyword", patternText = "sugar daddy", severity = 3, reasonFil = "Kakaibang alok ng relasyon na may kapalit na pera."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-4", scamTypeId = s2, patternType = "keyword", patternText = "i-verify ang account", severity = 3, reasonFil = "Pinipilit kang i-verify ang account sa kahina-hinalang link."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-5", scamTypeId = s2, patternType = "keyword", patternText = "banned", severity = 2, reasonFil = "Nagbabalang maba-block o ma-suspend ang iyong account."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-6", scamTypeId = s1, patternType = "keyword", patternText = "congratulations", severity = 2, reasonFil = "Puro papuri at premyo na kadalasang panlilinlang."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-7", scamTypeId = s5, patternType = "keyword", patternText = "emergency", severity = 3, reasonFil = "Nagpapanggap na kamag-anak na may emergency para humingi ng pera."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-8", scamTypeId = s1, patternType = "keyword", patternText = "free money", severity = 3, reasonFil = "Nangangako ng libreng pera o ayuda kapalit ng impormasyon."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-9", scamTypeId = s3, patternType = "keyword", patternText = "password", severity = 3, reasonFil = "Humihingi ng password o MPIN."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-10", scamTypeId = s1, patternType = "domain", patternText = "tinyurl.com", severity = 1, reasonFil = "Pinaikling link na maaaring mapanganib."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-11", scamTypeId = s2, patternType = "keyword", patternText = "kuryente", severity = 2, reasonFil = "Nagbabalang maputulan ng kuryente."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-12", scamTypeId = s2, patternType = "keyword", patternText = "padala", severity = 2, reasonFil = "May isyu daw sa padala o package."))
+                dao.insertScamPattern(ScamPatternEntity(remoteId = "pat-13", scamTypeId = s9, patternType = "keyword", patternText = "sugar daddy", severity = 3, reasonFil = "Kakaibang alok ng relasyon na may kapalit na pera."))
 
                 // 8 Sample Scam Numbers (09000000001 to 09000000008)
                 for (i in 1..8) {
@@ -91,10 +103,10 @@ abstract class GabayDatabase : RoomDatabase() {
                 }
 
                 // Official Contacts
-                dao.insertOfficialContact(OfficialContactEntity(name = "Hotline 1326 (CICC)", category = "Agency", phoneNumber = "1326", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
-                dao.insertOfficialContact(OfficialContactEntity(name = "GCash", category = "EWallet", phoneNumber = "2882", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
-                dao.insertOfficialContact(OfficialContactEntity(name = "[Pangalan ng Bangko]", category = "Bank", phoneNumber = "[OFFICIAL NUMBER]", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
-                dao.insertOfficialContact(OfficialContactEntity(name = "Maya", category = "EWallet", phoneNumber = "[OFFICIAL NUMBER]", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
+                dao.insertOfficialContact(OfficialContactEntity(remoteId = "con-1", name = "Hotline 1326 (CICC)", category = "Agency", phoneNumber = "1326", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
+                dao.insertOfficialContact(OfficialContactEntity(remoteId = "con-2", name = "GCash", category = "EWallet", phoneNumber = "2882", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
+                dao.insertOfficialContact(OfficialContactEntity(remoteId = "con-3", name = "[Pangalan ng Bangko]", category = "Bank", phoneNumber = "[OFFICIAL NUMBER]", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
+                dao.insertOfficialContact(OfficialContactEntity(remoteId = "con-4", name = "Maya", category = "EWallet", phoneNumber = "[OFFICIAL NUMBER]", sourceUrl = "", verifiedOn = "2026-11-29", isVerified = false))
 
                 // Guides
                 val reportFooter = "Galing ang mga hakbang na ito sa mga ulat ng balita. Hindi pa verified sa opisyal na pahina."
@@ -137,7 +149,7 @@ abstract class GabayDatabase : RoomDatabase() {
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
                         val db = getDatabase(context)
-                        seedDatabaseIfEmpty(db.scamDao())
+                        seedDatabaseIfEmpty(context, db.scamDao())
                     } catch (e: Exception) {
                         Log.e("GabayDatabase", "Callback seeding failed", e)
                     }

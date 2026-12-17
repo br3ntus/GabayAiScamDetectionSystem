@@ -1,17 +1,17 @@
 <!-- Tracks progress, completed tasks, and architectural decisions for the Gabay Android app prototype. -->
 # Gabay Progress Log
 
-## Root Cause Analysis: Room Database Crash
-- **Issue**: `ScamNumberEntity` gained a `remoteId` column with a UNIQUE index, but `@Database` was still version 2 with `exportSchema = false` and no migration, causing Room database integrity checks to crash on user devices (`"Room cannot verify the data integrity"`). Furthermore, `remoteId` previously defaulted to `""`, causing the unique index to conflict on empty strings and silently drop 7 out of the 8 seeded numbers via `OnConflictStrategy.IGNORE`.
+## Root Cause Analysis: Duplicate & Seed Problems
+- **Root Cause**: Previously, when `GabaySyncManager` fetched live data from Firestore, it inserted records as new rows without unique stable keys (`remoteId`), leading to duplicated/cloned database entries alongside legacy local seed rows. Additionally, `seedDatabaseIfEmpty` re-seeded whenever tables appeared empty (such as after cleaning or admin clearing), causing seed data to re-appear.
 - **Fix Implemented**:
-  1. Made `remoteId` nullable (`val remoteId: String? = null`) so multiple nulls are allowed by SQLite's unique index semantics.
-  2. Bumped `@Database` version to 3 and added `Migration(2, 3)` (`ALTER TABLE ScamNumber ADD COLUMN remoteId TEXT`, `CREATE UNIQUE INDEX IF NOT EXISTS index_ScamNumber_remoteId ON ScamNumber(remoteId)`), registered with `.addMigrations()`.
-  3. Set `exportSchema = true` and configured the `room.schemaLocation` KSP argument to `"$projectDir/schemas"`.
-  4. Added comprehensive unit tests in `GabayUnitTests.kt` verifying sample seeding (`09000000001` to `09000000008`) and scam number management.
-  5. Updated `GabaySyncManager` to assign `remoteId = doc.id` when syncing from Firestore, ensuring edits correctly replace rows instead of duplicating them.
+  1. **Stable Keys (`remoteId`)**: Added `remoteId` column (nullable with unique index) to `ScamNumberEntity`, `OfficialContactEntity`, and `ScamPatternEntity`, bumping DB version to **4** with `Migration(3, 4)`.
+  2. **Firestore Mirroring**: Updated `GabaySyncManager` to fetch collections without `isActive` filter, upsert active docs keyed by `remoteId` (`REPLACE`), and delete local rows whose docs are inactive or no longer exist (completely purging legacy seed rows upon first successful mirror).
+  3. **`hasSyncedOnce` Guard**: Stored a `hasSyncedOnce` flag in `SharedPreferences` after the first successful Firestore mirror so seeding never runs again even if tables become empty.
+  4. **Admin Dashboard Refinement**: Removed "Load Sample Data" and seed code completely. Restricted permanent delete (`deleteDoc`) solely to scam numbers with exact confirmation wording; patterns, official contacts, and guides use `isActive` toggles (`I-deactivate` / `I-activate ulit`), status columns, and edit capabilities plus a new "Mga Hakbang" tab for guide step management.
+  5. **Firestore Rules**: Updated `firestore.rules` to permit delete on `scamNumbers` for admins while setting `allow delete: if false;` for `scamPatterns`, `officialContacts`, and `guides`.
 
 ## Phase 1 to Phase 11: Gabay UI v2 & Firebase Sync - COMPLETED
-- [x] Foundation, Room database, message/number checkers, call screening, UI v2 components, Firebase Firestore sync, and Room v3 migration.
+- [x] Foundation, Room database, message/number checkers, call screening, UI v2 components, Firebase Firestore sync mirror, and Room v4 migration.
 
 ### Requirements Traceability Table
 | ID | Requirement | Status | Reason / Implementation |
@@ -26,7 +26,7 @@
 | FR-08 | Incoming scam call warning | Partial | CallScreeningServiceImpl warns on match; live telecom testing pending device evaluation |
 | FR-09 | Official numbers list | Done | OfficialNumbersScreen querying database with Filipino categories |
 | FR-10 | One-tap Call button | Done | ACTION_DIAL intent integration |
-| FR-11 | Admin dashboard CRUD | Partial | Implemented in Firebase /admin-web; pending manual deployment and test verification |
+| FR-11 | Admin dashboard CRUD | Partial | Implemented in Firebase /admin-web (Scam numbers delete/edit/deactivate; Patterns/Contacts/Guides edit/deactivate); pending manual deployment and test verification |
 | FR-12 | Home screen with 5 entries | Done | HomeScreen matching Gabay UI v2 spec |
 | FR-13 | Report guide steps | Partial | Seeded with exact 6 steps and news source URL; marked Partial until verified in real app |
 | FR-14 | Official source verification | Partial | Schema and verified status implemented; formal external source audit pending |
@@ -43,7 +43,7 @@
 | NFR-06| Response within 5 seconds | Done | Timeout configured in OkHttp |
 | NFR-07| Official numbers/guides work offline | Done | Room SQLite local persistence |
 | NFR-08| Smartphone with internet access | Done | Android 8.0+ (minSdk 26) |
-| NFR-09| Room v3 schema export & migration | Done | Schema exported to schemas/ and migration 2->3 registered |
+| NFR-09| Room v4 schema export & migration | Done | Schema exported to schemas/ and migration 3->4 registered |
 
 ### Final Manifest Permissions
 - `android.permission.INTERNET`

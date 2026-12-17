@@ -52,8 +52,8 @@
             color: var(--white);
             border: 3px solid var(--gabay-navy);
             border-radius: 20px;
-            padding: 12px 24px;
-            font-size: 20px;
+            padding: 8px 16px;
+            font-size: 16px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -68,6 +68,10 @@
         button.outline {
             background-color: var(--white);
             color: var(--gabay-navy);
+        }
+        button.active-tab {
+            background-color: var(--gabay-blue);
+            color: var(--white);
         }
         input, select, textarea {
             width: 100%;
@@ -135,9 +139,9 @@
         <div id="login-view" class="card" style="max-width: 480px; margin: 40px auto;">
             <h2>Admin Login</h2>
             <form id="login-form">
-                <label>Email</label>
+                <label for="login-email">Email</label>
                 <input type="email" id="login-email" required placeholder="admin@gabay.ph">
-                <label>Password</label>
+                <label for="login-password">Password</label>
                 <input type="password" id="login-password" required placeholder="••••••••">
                 <button type="submit" style="width: 100%;">Mag-login</button>
             </form>
@@ -147,10 +151,7 @@
         <!-- DASHBOARD VIEW -->
         <div id="dashboard-view" class="hidden">
             <div class="card">
-                <div class="flex" style="justify-content: space-between;">
-                    <h2>Dashboard</h2>
-                    <button class="yellow" id="seed-btn">Load Sample Data</button>
-                </div>
+                <h2>Dashboard</h2>
                 <div class="stats-grid" id="stats-grid">
                     <div class="stat-card">
                         <div>Check Ngayon (Today)</div>
@@ -169,6 +170,7 @@
                     <button class="outline tab-btn active" data-target="tab-numbers">Scam Numbers</button>
                     <button class="outline tab-btn" data-target="tab-patterns">Patterns</button>
                     <button class="outline tab-btn" data-target="tab-contacts">Official Contacts</button>
+                    <button class="outline tab-btn" data-target="tab-guides">Mga Hakbang</button>
                     <button class="outline tab-btn" data-target="tab-checks">Recent Checks</button>
                 </div>
 
@@ -176,7 +178,7 @@
                 <div id="tab-numbers" class="tab-content">
                     <h3>Magdagdag ng Scam Number</h3>
                     <form id="number-form">
-                        <input type="text" id="num-phone" placeholder="Numero (e.g., 09123456789)" required>
+                        <input type="text" id="num-phone" placeholder="Numero (09XXXXXXXXX o +639XXXXXXXXX)" required>
                         <input type="text" id="num-note" placeholder="Nota / Deskripsyon">
                         <button type="submit">Magdagdag ng Numero</button>
                     </form>
@@ -232,7 +234,31 @@
                     </table>
                 </div>
 
-                <!-- TAB 4: RECENT CHECKS -->
+                <!-- TAB 4: MGA HAKBANG (GUIDES) -->
+                <div id="tab-guides" class="tab-content hidden">
+                    <div class="flex" style="margin-bottom: 16px;">
+                        <button class="yellow guide-type-btn active" data-type="report">Report Guide</button>
+                        <button class="outline guide-type-btn" data-type="block">Block Guide</button>
+                    </div>
+
+                    <div class="card" style="background-color: var(--gabay-bg);">
+                        <h3>Footer Note</h3>
+                        <input type="text" id="guide-footer-input" placeholder="Footer note text...">
+                        <button class="yellow" id="save-footer-btn">I-save ang Footer Note</button>
+                    </div>
+
+                    <h3>Magdagdag ng Hakbang</h3>
+                    <form id="step-form">
+                        <textarea id="step-instruction" placeholder="Tagubilin (max 300 characters)" maxlength="300" required></textarea>
+                        <input type="url" id="step-url" placeholder="Source URL (opsyonal, dapat nagsisimula sa https://)">
+                        <button type="submit">Magdagdag ng Hakbang</button>
+                    </form>
+
+                    <h3>Mga Hakbang sa Gabay</h3>
+                    <div id="guides-container"></div>
+                </div>
+
+                <!-- TAB 5: RECENT CHECKS -->
                 <div id="tab-checks" class="tab-content hidden">
                     <h3>Mga Huling Check (Type, Result, Time)</h3>
                     <table>
@@ -250,7 +276,7 @@
         import { firebaseConfig } from './firebase-config.js';
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-        import { getFirestore, collection, getDocs, addDoc, updateDoc, doc, serverTimestamp, query, orderBy, limit, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy, limit, getDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -264,7 +290,6 @@
         const loginForm = document.getElementById('login-form');
         const loginError = document.getElementById('login-error');
         const logoutBtn = document.getElementById('logout-btn');
-        const seedBtn = document.getElementById('seed-btn');
 
         // Auth state
         onAuthStateChanged(auth, user => {
@@ -275,7 +300,7 @@
                 userEmailSpan.textContent = user.email;
                 loadDashboardData();
             } else {
-                loginView.classList.remove('hidden');
+                loginView.classList.add('hidden');
                 dashboardView.classList.add('hidden');
                 authHeader.classList.add('hidden');
             }
@@ -310,14 +335,20 @@
             loadNumbers();
             loadPatterns();
             loadContacts();
+            loadGuides();
             loadChecks();
         }
 
-        // Scam Numbers
+        // Scam Numbers (Validated 09XXXXXXXXX or +639XXXXXXXXX, Edit, Deactivate, permanent delete with exact confirm text)
         const numberForm = document.getElementById('number-form');
         numberForm.addEventListener('submit', async e => {
             e.preventDefault();
-            const phone = document.getElementById('num-phone').value;
+            const phone = document.getElementById('num-phone').value.trim();
+            const phoneRegex = /^(09\d{9}|\+639\d{9})$/;
+            if (!phoneRegex.test(phone)) {
+                alert("Maling format ng numero. Kailangan 09XXXXXXXXX o +639XXXXXXXXX.");
+                return;
+            }
             const note = document.getElementById('num-note').value;
             try {
                 await addDoc(collection(db, 'scamNumbers'), {
@@ -350,6 +381,9 @@
                     const td3 = document.createElement('td');
                     td3.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
                     const td4 = document.createElement('td');
+                    td4.style.display = 'flex';
+                    td4.style.gap = '8px';
+                    td4.style.flexWrap = 'wrap';
 
                     const btn = document.createElement('button');
                     btn.className = data.isActive !== false ? 'pink' : 'outline';
@@ -359,6 +393,37 @@
                         loadNumbers();
                     });
                     td4.appendChild(btn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newPhone = prompt("Bagong numero (09XXXXXXXXX o +639XXXXXXXXX):", data.phoneNumber || "");
+                        if (newPhone === null) return;
+                        const phoneRegex = /^(09\d{9}|\+639\d{9})$/;
+                        if (!phoneRegex.test(newPhone.trim())) {
+                            alert("Maling format ng numero.");
+                            return;
+                        }
+                        const newNote = prompt("Bagong nota/deskripsyon:", data.note || "");
+                        if (newNote !== null) {
+                            await updateDoc(doc(db, 'scamNumbers', d.id), { phoneNumber: newPhone.trim(), note: newNote });
+                            loadNumbers();
+                        }
+                    });
+                    td4.appendChild(editBtn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'pink';
+                    delBtn.textContent = 'Burahin';
+                    delBtn.addEventListener('click', async () => {
+                        const numStr = data.phoneNumber || "09XX";
+                        if (confirm(`Burahin nang tuluyan ang ${numStr}...? Hindi na ito maibabalik.`)) {
+                            await deleteDoc(doc(db, 'scamNumbers', d.id));
+                            loadNumbers();
+                        }
+                    });
+                    td4.appendChild(delBtn);
 
                     tr.appendChild(td1);
                     tr.appendChild(td2);
@@ -371,7 +436,7 @@
             }
         }
 
-        // Patterns
+        // Patterns (Edit, I-deactivate / I-activate ulit, Active/Inactive status column, NO delete)
         const patternForm = document.getElementById('pattern-form');
         patternForm.addEventListener('submit', async e => {
             e.preventDefault();
@@ -406,15 +471,39 @@
                     const td4 = document.createElement('td'); td4.textContent = data.severity || '';
                     const td5 = document.createElement('td'); td5.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
                     const td6 = document.createElement('td');
+                    td6.style.display = 'flex';
+                    td6.style.gap = '8px';
+                    td6.style.flexWrap = 'wrap';
 
-                    const btn = document.createElement('button');
-                    btn.className = data.isActive !== false ? 'pink' : 'outline';
-                    btn.textContent = data.isActive !== false ? 'Deactivate' : 'Activate';
-                    btn.addEventListener('click', async () => {
-                        await updateDoc(doc(db, 'scamPatterns', d.id), { isActive: data.isActive === false });
-                        loadPatterns();
+                    const isActive = data.isActive !== false;
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = isActive ? 'pink' : 'outline';
+                    toggleBtn.textContent = isActive ? 'I-deactivate' : 'I-activate ulit';
+                    toggleBtn.addEventListener('click', async () => {
+                        if (confirm(isActive ? "I-deactivate ang pattern na ito?" : "I-activate ulit ang pattern na ito?")) {
+                            await updateDoc(doc(db, 'scamPatterns', d.id), { isActive: !isActive });
+                            loadPatterns();
+                        }
                     });
-                    td6.appendChild(btn);
+                    td6.appendChild(toggleBtn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newText = prompt("Bagong pattern text:", data.patternText || "");
+                        const newReason = prompt("Bagong dahilan sa Filipino:", data.reasonFil || "");
+                        const newSeverity = prompt("Bagong severity (1-3):", data.severity || 3);
+                        if (newText !== null && newReason !== null) {
+                            await updateDoc(doc(db, 'scamPatterns', d.id), {
+                                patternText: newText,
+                                reasonFil: newReason,
+                                severity: Number(newSeverity) || 3
+                            });
+                            loadPatterns();
+                        }
+                    });
+                    td6.appendChild(editBtn);
 
                     tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5); tr.appendChild(td6);
                     tbody.appendChild(tr);
@@ -424,7 +513,7 @@
             }
         }
 
-        // Official Contacts
+        // Official Contacts (Edit, I-deactivate / I-activate ulit, Active/Inactive status column, NO delete)
         const contactForm = document.getElementById('contact-form');
         contactForm.addEventListener('submit', async e => {
             e.preventDefault();
@@ -458,15 +547,39 @@
                     const td3 = document.createElement('td'); td3.textContent = data.phoneNumber || '';
                     const td4 = document.createElement('td'); td4.textContent = data.isActive !== false ? 'Aktibo' : 'Hindi Aktibo';
                     const td5 = document.createElement('td');
+                    td5.style.display = 'flex';
+                    td5.style.gap = '8px';
+                    td5.style.flexWrap = 'wrap';
 
-                    const btn = document.createElement('button');
-                    btn.className = data.isActive !== false ? 'pink' : 'outline';
-                    btn.textContent = data.isActive !== false ? 'Deactivate' : 'Activate';
-                    btn.addEventListener('click', async () => {
-                        await updateDoc(doc(db, 'officialContacts', d.id), { isActive: data.isActive === false });
-                        loadContacts();
+                    const isActive = data.isActive !== false;
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = isActive ? 'pink' : 'outline';
+                    toggleBtn.textContent = isActive ? 'I-deactivate' : 'I-activate ulit';
+                    toggleBtn.addEventListener('click', async () => {
+                        if (confirm(isActive ? "I-deactivate ang contact na ito?" : "I-activate ulit ang contact na ito?")) {
+                            await updateDoc(doc(db, 'officialContacts', d.id), { isActive: !isActive });
+                            loadContacts();
+                        }
                     });
-                    td5.appendChild(btn);
+                    td5.appendChild(toggleBtn);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'yellow';
+                    editBtn.textContent = 'Baguhin';
+                    editBtn.addEventListener('click', async () => {
+                        const newName = prompt("Bagong pangalan:", data.name || "");
+                        const newPhone = prompt("Bagong numero:", data.phoneNumber || "");
+                        const newUrl = prompt("Bagong source URL:", data.sourceUrl || "");
+                        if (newName !== null && newPhone !== null) {
+                            await updateDoc(doc(db, 'officialContacts', d.id), {
+                                name: newName,
+                                phoneNumber: newPhone,
+                                sourceUrl: newUrl || ""
+                            });
+                            loadContacts();
+                        }
+                    });
+                    td5.appendChild(editBtn);
 
                     tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
                     tbody.appendChild(tr);
@@ -475,6 +588,208 @@
                 console.error(err);
             }
         }
+
+        // Guides (Mga Hakbang) Tab Management
+        let currentGuideType = 'report';
+        let currentGuideData = { footerNote: '', steps: [] };
+
+        document.querySelectorAll('.guide-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.guide-type-btn').forEach(b => {
+                    b.classList.remove('active', 'yellow');
+                    b.classList.add('outline');
+                });
+                btn.classList.remove('outline');
+                btn.classList.add('active', 'yellow');
+                currentGuideType = btn.dataset.type;
+                loadGuides();
+            });
+        });
+
+        async function loadGuides() {
+            const container = document.getElementById('guides-container');
+            container.textContent = '';
+            const footerInput = document.getElementById('guide-footer-input');
+
+            try {
+                const docRef = doc(db, 'guides', currentGuideType);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    currentGuideData = docSnap.data();
+                    footerInput.value = currentGuideData.footerNote || '';
+                    const steps = currentGuideData.steps || [];
+
+                    steps.forEach((step, index) => {
+                        const stepCard = document.createElement('div');
+                        stepCard.className = 'card';
+                        stepCard.style.marginBottom = '12px';
+
+                        const stepTitle = document.createElement('h4');
+                        stepTitle.textContent = `Hakbang ${step.stepNo || (index + 1)}`;
+
+                        const stepText = document.createElement('p');
+                        stepText.textContent = step.instruction || '';
+
+                        const stepUrl = document.createElement('p');
+                        stepUrl.textContent = step.sourceUrl ? `Source: ${step.sourceUrl}` : '';
+                        stepUrl.style.fontSize = '14px';
+                        stepUrl.style.color = 'var(--gabay-muted)';
+
+                        const btnRow = document.createElement('div');
+                        btnRow.className = 'flex';
+                        btnRow.style.marginTop = '8px';
+
+                        // Edit step
+                        const editStepBtn = document.createElement('button');
+                        editStepBtn.className = 'yellow';
+                        editStepBtn.textContent = 'Baguhin';
+                        editStepBtn.addEventListener('click', async () => {
+                            const newText = prompt("Bagong tagubilin (max 300 chars):", step.instruction || "");
+                            if (newText === null) return;
+                            if (newText.trim() === '') {
+                                alert("Hindi pwedeng blangko ang tagubilin.");
+                                return;
+                            }
+                            if (newText.length > 300) {
+                                alert("Lumagpas sa 300 characters ang tagubilin.");
+                                return;
+                            }
+                            const newUrl = prompt("Bagong source URL (opsyonal, dapat nagsisimula sa https://):", step.sourceUrl || "");
+                            if (newUrl !== null && newUrl.trim() !== '' && !newUrl.trim().startsWith('https://')) {
+                                alert("Ang source URL ay dapat magsimula sa https://");
+                                return;
+                            }
+
+                            steps[index] = {
+                                stepNo: index + 1,
+                                instruction: newText.trim(),
+                                sourceUrl: newUrl ? newUrl.trim() : ''
+                            };
+                            await updateDoc(docRef, { steps: steps });
+                            loadGuides();
+                        });
+                        btnRow.appendChild(editStepBtn);
+
+                        // Delete step
+                        const delStepBtn = document.createElement('button');
+                        delStepBtn.className = 'pink';
+                        delStepBtn.textContent = 'Burahin';
+                        delStepBtn.addEventListener('click', async () => {
+                            if (confirm("Burahin ang hakbang na ito?")) {
+                                steps.splice(index, 1);
+                                // renumber 1..n
+                                steps.forEach((s, idx) => s.stepNo = idx + 1);
+                                await updateDoc(docRef, { steps: steps });
+                                loadGuides();
+                            }
+                        });
+                        btnRow.appendChild(delStepBtn);
+
+                        // Move Up
+                        if (index > 0) {
+                            const upBtn = document.createElement('button');
+                            upBtn.className = 'outline';
+                            upBtn.textContent = 'Umakyat (Move Up)';
+                            upBtn.addEventListener('click', async () => {
+                                const temp = steps[index];
+                                steps[index] = steps[index - 1];
+                                steps[index - 1] = temp;
+                                steps.forEach((s, idx) => s.stepNo = idx + 1);
+                                await updateDoc(docRef, { steps: steps });
+                                loadGuides();
+                            });
+                            btnRow.appendChild(upBtn);
+                        }
+
+                        // Move Down
+                        if (index < steps.length - 1) {
+                            const downBtn = document.createElement('button');
+                            downBtn.className = 'outline';
+                            downBtn.textContent = 'Bumaba (Move Down)';
+                            downBtn.addEventListener('click', async () => {
+                                const temp = steps[index];
+                                steps[index] = steps[index + 1];
+                                steps[index + 1] = temp;
+                                steps.forEach((s, idx) => s.stepNo = idx + 1);
+                                await updateDoc(docRef, { steps: steps });
+                                loadGuides();
+                            });
+                            btnRow.appendChild(downBtn);
+                        }
+
+                        stepCard.appendChild(stepTitle);
+                        stepCard.appendChild(stepText);
+                        if (step.sourceUrl) stepCard.appendChild(stepUrl);
+                        stepCard.appendChild(btnRow);
+                        container.appendChild(stepCard);
+                    });
+                } else {
+                    footerInput.value = '';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Save footer note
+        document.getElementById('save-footer-btn').addEventListener('click', async () => {
+            const footerText = document.getElementById('guide-footer-input').value;
+            try {
+                const docRef = doc(db, 'guides', currentGuideType);
+                await updateDoc(docRef, { footerNote: footerText });
+                alert("Nai-save ang footer note!");
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
+
+        // Add step
+        const stepForm = document.getElementById('step-form');
+        stepForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const instruction = document.getElementById('step-instruction').value.trim();
+            const sourceUrl = document.getElementById('step-url').value.trim();
+
+            if (!instruction) {
+                alert("Hindi pwedeng blangko ang tagubilin.");
+                return;
+            }
+            if (instruction.length > 300) {
+                alert("Lumagpas sa 300 characters ang tagubilin.");
+                return;
+            }
+            if (sourceUrl && !sourceUrl.startsWith('https://')) {
+                alert("Ang source URL ay dapat magsimula sa https://");
+                return;
+            }
+
+            try {
+                const docRef = doc(db, 'guides', currentGuideType);
+                const docSnap = await getDoc(docRef);
+                let steps = [];
+                if (docSnap.exists()) {
+                    steps = docSnap.data().steps || [];
+                }
+                steps.push({
+                    stepNo: steps.length + 1,
+                    instruction: instruction,
+                    sourceUrl: sourceUrl
+                });
+                steps.forEach((s, idx) => s.stepNo = idx + 1);
+
+                if (docSnap.exists()) {
+                    await updateDoc(docRef, { steps: steps });
+                } else {
+                    // if guide doc doesn't exist yet, setDoc
+                    await setDoc(docRef, { title: currentGuideType === 'report' ? 'Paano Mag-report ng Scam' : 'Paano Mag-block ng Numero', footerNote: '', steps: steps });
+                }
+
+                stepForm.reset();
+                loadGuides();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
 
         // Recent Checks & Today count
         async function loadChecks() {
@@ -512,57 +827,6 @@
                 console.error(err);
             }
         }
-
-        // Seed Sample Data
-        seedBtn.addEventListener('click', async () => {
-            if (!confirm("I-load ang sample seed data sa Firestore?")) return;
-            try {
-                // Scam Numbers
-                for (let i = 1; i <= 8; i++) {
-                    await addDoc(collection(db, 'scamNumbers'), {
-                        phoneNumber: `0900000000${i}`,
-                        note: "SAMPLE ONLY",
-                        isActive: true,
-                        addedAt: serverTimestamp()
-                    });
-                }
-                // Official Contacts
-                await addDoc(collection(db, 'officialContacts'), { name: "Hotline 1326 (CICC)", category: "Agency", phoneNumber: "1326", sourceUrl: "", isVerified: false, isActive: true });
-                await addDoc(collection(db, 'officialContacts'), { name: "GCash", category: "EWallet", phoneNumber: "2882", sourceUrl: "", isVerified: false, isActive: true });
-                await addDoc(collection(db, 'officialContacts'), { name: "Maya", category: "EWallet", phoneNumber: "[OFFICIAL NUMBER]", sourceUrl: "", isVerified: false, isActive: true });
-
-                // Guides
-                await setDoc(doc(db, 'guides', 'report'), {
-                    title: "Paano Mag-report ng Scam",
-                    footerNote: "Galing ang mga hakbang na ito sa mga ulat ng balita. Hindi pa verified sa opisyal na pahina.",
-                    steps: [
-                        { stepNo: 1, instruction: "Huwag sagutin ang mensahe at huwag pindutin ang link.", sourceUrl: "" },
-                        { stepNo: 2, instruction: "Kunan ng screenshot ang mensahe. Dapat kita ang numero ng nagpadala.", sourceUrl: "" },
-                        { stepNo: 3, instruction: "Kung may nawalang pera, tawagan agad ang bangko o e-wallet mo.", sourceUrl: "" },
-                        { stepNo: 4, instruction: "Para sa agarang tulong, tawagan ang Hotline 1326. Libre ito at bukas 24 oras.", sourceUrl: "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app" },
-                        { stepNo: 5, instruction: "O gamitin ang eGovPH app. I-download ito at mag-register kung wala ka pa. Buksan ang app, pindutin ang More, tapos Report.", sourceUrl: "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app" },
-                        { stepNo: 6, instruction: "Piliin ang Scam, tapos Text Scam. Ilagay ang hanggang 5 screenshot, isulat ang nangyari, at pindutin ang Submit.", sourceUrl: "https://mb.com.ph/2024/7/3/cicc-scam-watch-pilipinas-urge-public-to-report-fraudulent-numbers-through-dict-s-e-gov-app" }
-                    ]
-                });
-
-                await setDoc(doc(db, 'guides', 'block'), {
-                    title: "Paano Mag-block ng Numero",
-                    footerNote: "Maaaring iba ang itsura sa phone mo. Kung hindi mo makita ang mga $_GET, hanapin ang Blocked numbers sa settings ng Phone app.",
-                    steps: [
-                        { stepNo: 1, instruction: "Buksan ang Phone app, ang app na ginagamit mo sa pagtawag.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
-                        { stepNo: 2, instruction: "Pindutin ang tatlong tuldok (More), tapos Call history o Recents.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
-                        { stepNo: 3, instruction: "Hanapin at pindutin ang tawag mula sa numerong gusto mong i-block.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
-                        { stepNo: 4, instruction: "Pindutin ang Block o Block / report spam.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" },
-                        { stepNo: 5, instruction: "Pindutin ang Block para kumpirmahin.", sourceUrl: "https://support.google.com/phoneapp/answer/6325463" }
-                    ]
-                });
-
-                alert("Tagumpay na nai-load ang sample data!");
-                loadDashboardData();
-            } catch (err) {
-                alert("Error sa pag-load ng sample data: " + err.message);
-            }
-        });
     </script>
 </body>
 </html>

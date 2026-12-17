@@ -24,8 +24,38 @@ interface ScamDao {
     @Query("SELECT scamTypeId FROM ScamType WHERE code = :code")
     suspend fun getScamTypeId(code: String): Long?
 
+    @Query("DELETE FROM ScamNumber WHERE remoteId NOT IN (:activeIds) OR remoteId IS NULL")
+    suspend fun deleteScamNumbersNotIn(activeIds: List<String>)
+
+    @Query("DELETE FROM ScamNumber")
+    suspend fun deleteAllScamNumbers()
+
+    @Query("DELETE FROM OfficialContact WHERE remoteId NOT IN (:activeIds) OR remoteId IS NULL")
+    suspend fun deleteOfficialContactsNotIn(activeIds: List<String>)
+
+    @Query("DELETE FROM OfficialContact")
+    suspend fun deleteAllOfficialContacts()
+
+    @Query("DELETE FROM ScamPattern WHERE remoteId NOT IN (:activeIds) OR remoteId IS NULL")
+    suspend fun deleteScamPatternsNotIn(activeIds: List<String>)
+
+    @Query("DELETE FROM ScamPattern")
+    suspend fun deleteAllScamPatterns()
+
+    @Query("DELETE FROM GuideStep WHERE guideId IN (SELECT guideId FROM Guide WHERE guideType = :guideType)")
+    suspend fun clearGuideStepsForGuide(guideType: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCheckLog(log: CheckCountEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertScamNumber(number: ScamNumberEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertOfficialContact(contact: OfficialContactEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertScamPattern(pattern: ScamPatternEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertScamType(type: ScamTypeEntity): Long

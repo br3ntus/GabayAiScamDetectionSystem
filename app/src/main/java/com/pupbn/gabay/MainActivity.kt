@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         // Ensure seeding on app start if empty and sync with Firestore
         lifecycleScope.launch(Dispatchers.IO) {
             try {
-                GabayDatabase.seedDatabaseIfEmpty(db.scamDao())
+                GabayDatabase.seedDatabaseIfEmpty(applicationContext, db.scamDao())
                 val syncManager = GabaySyncManager(applicationContext)
                 syncManager.syncWithFirestore()
             } catch (e: Exception) {
