@@ -1,0 +1,116 @@
+:root {
+    --gabay-blue: #0A6CFF;
+    --gabay-yellow: #FFC400;
+    --gabay-pink: #FF2E93;
+    --gabay-navy: #101B3B;
+    --gabay-bg: #F4F7FF;
+    --gabay-border: #C9D3EE;
+    --gabay-muted: #3A4770;
+    --white: #FFFFFF;
+}
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: var(--gabay-bg);
+    color: var(--gabay-navy);
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+}
+header {
+    background-color: var(--white);
+    border-bottom: 3px solid var(--gabay-border);
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+h1, h2, h3 {
+    color: var(--gabay-navy);
+    margin-top: 0;
+}
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+.card {
+    background-color: var(--white);
+    border: 3px solid var(--gabay-border);
+    border-radius: 24px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+button {
+    background-color: var(--gabay-blue);
+    color: var(--white);
+    border: 3px solid var(--gabay-navy);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button.yellow {
+    background-color: var(--gabay-yellow);
+    color: var(--gabay-navy);
+}
+button.pink {
+    background-color: var(--gabay-pink);
+    color: var(--gabay-navy);
+}
+button.outline {
+    background-color: var(--white);
+    color: var(--gabay-navy);
+}
+button.active-tab {
+    background-color: var(--gabay-blue);
+    color: var(--white);
+}
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    border: 3px solid var(--gabay-navy);
+    border-radius: 16px;
+    margin-bottom: 16px;
+    box-sizing: border-box;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+th, td {
+    border: 2px solid var(--gabay-border);
+    padding: 12px;
+    text-align: left;
+}
+th {
+    background-color: var(--gabay-bg);
+}
+.hidden {
+    display: none !important;
+}
+.flex {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.stat-card {
+    background: var(--white);
+    border: 3px solid var(--gabay-border);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+}
+.stat-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--gabay-blue);
+}
