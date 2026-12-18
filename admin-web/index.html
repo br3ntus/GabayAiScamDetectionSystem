@@ -135,7 +135,7 @@
     </header>
 
     <div class="container">
-        <!-- LOGIN VIEW -->
+        <!-- LOGIN VIEW (Visible by default so page never renders blank) -->
         <div id="login-view" class="card" style="max-width: 480px; margin: 40px auto;">
             <h2>Admin Login</h2>
             <form id="login-form">
@@ -273,16 +273,10 @@
     </div>
 
     <script type="module">
-        import { firebaseConfig } from './firebase-config.js';
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
         import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy, limit, getDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        // DOM elements
         const loginView = document.getElementById('login-view');
         const dashboardView = document.getElementById('dashboard-view');
         const authHeader = document.getElementById('auth-header');
@@ -291,30 +285,49 @@
         const loginError = document.getElementById('login-error');
         const logoutBtn = document.getElementById('logout-btn');
 
-        // Auth state
-        onAuthStateChanged(auth, user => {
-            if (user) {
-                loginView.classList.add('hidden');
-                dashboardView.classList.remove('hidden');
-                authHeader.classList.remove('hidden');
-                userEmailSpan.textContent = user.email;
-                loadDashboardData();
-            } else {
-                loginView.classList.add('hidden');
-                dashboardView.classList.add('hidden');
-                authHeader.classList.add('hidden');
+        let db, auth;
+
+        async function initFirebase() {
+            try {
+                const { firebaseConfig } = await import('./firebase-config.js');
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                onAuthStateChanged(auth, user => {
+                    if (user) {
+                        loginView.classList.add('hidden');
+                        dashboardView.classList.remove('hidden');
+                        authHeader.classList.remove('hidden');
+                        userEmailSpan.textContent = user.email;
+                        loadDashboardData();
+                    } else {
+                        loginView.classList.remove('hidden');
+                        dashboardView.classList.add('hidden');
+                        authHeader.classList.add('hidden');
+                    }
+                });
+            } catch (err) {
+                loginError.textContent = "Error: Hindi ma-load ang firebase-config.js. Mangyaring gumawa ng firebase-config.js mula sa firebase-config.example.js.";
+                console.error("Firebase init error:", err);
             }
-        });
+        }
+
+        initFirebase();
 
         loginForm.addEventListener('submit', async e => {
             e.preventDefault();
             loginError.textContent = '';
+            if (!auth) {
+                loginError.textContent = "Hindi pa nakakonekta sa Firebase. Suriin ang firebase-config.js.";
+                return;
+            }
             const email = document.getElementById('login-email').value;
             const password = document.getElementById('login-password').value;
             try {
                 await signInWithEmailAndPassword(auth, email, password);
             } catch (err) {
-                loginError.textContent = "Mali ang email o password.";
+                loginError.textContent = "Mali ang email o password o walang pahintulot.";
             }
         });
 
@@ -332,6 +345,7 @@
 
         // Load Dashboard Data
         async function loadDashboardData() {
+            if (!db) return;
             loadNumbers();
             loadPatterns();
             loadContacts();
@@ -343,6 +357,7 @@
         const numberForm = document.getElementById('number-form');
         numberForm.addEventListener('submit', async e => {
             e.preventDefault();
+            if (!db) return;
             const phone = document.getElementById('num-phone').value.trim();
             const phoneRegex = /^(09\d{9}|\+639\d{9})$/;
             if (!phoneRegex.test(phone)) {
@@ -365,6 +380,7 @@
         });
 
         async function loadNumbers() {
+            if (!db) return;
             const tbody = document.getElementById('numbers-tbody');
             tbody.textContent = '';
             try {
@@ -440,6 +456,7 @@
         const patternForm = document.getElementById('pattern-form');
         patternForm.addEventListener('submit', async e => {
             e.preventDefault();
+            if (!db) return;
             try {
                 await addDoc(collection(db, 'scamPatterns'), {
                     scamTypeCode: document.getElementById('pat-code').value,
@@ -457,6 +474,7 @@
         });
 
         async function loadPatterns() {
+            if (!db) return;
             const tbody = document.getElementById('patterns-tbody');
             tbody.textContent = '';
             try {
@@ -517,6 +535,7 @@
         const contactForm = document.getElementById('contact-form');
         contactForm.addEventListener('submit', async e => {
             e.preventDefault();
+            if (!db) return;
             try {
                 await addDoc(collection(db, 'officialContacts'), {
                     name: document.getElementById('con-name').value,
@@ -534,6 +553,7 @@
         });
 
         async function loadContacts() {
+            if (!db) return;
             const tbody = document.getElementById('contacts-tbody');
             tbody.textContent = '';
             try {
@@ -607,6 +627,7 @@
         });
 
         async function loadGuides() {
+            if (!db) return;
             const container = document.getElementById('guides-container');
             container.textContent = '';
             const footerInput = document.getElementById('guide-footer-input');
@@ -677,7 +698,6 @@
                         delStepBtn.addEventListener('click', async () => {
                             if (confirm("Burahin ang hakbang na ito?")) {
                                 steps.splice(index, 1);
-                                // renumber 1..n
                                 steps.forEach((s, idx) => s.stepNo = idx + 1);
                                 await updateDoc(docRef, { steps: steps });
                                 loadGuides();
@@ -733,6 +753,7 @@
 
         // Save footer note
         document.getElementById('save-footer-btn').addEventListener('click', async () => {
+            if (!db) return;
             const footerText = document.getElementById('guide-footer-input').value;
             try {
                 const docRef = doc(db, 'guides', currentGuideType);
@@ -747,6 +768,7 @@
         const stepForm = document.getElementById('step-form');
         stepForm.addEventListener('submit', async e => {
             e.preventDefault();
+            if (!db) return;
             const instruction = document.getElementById('step-instruction').value.trim();
             const sourceUrl = document.getElementById('step-url').value.trim();
 
@@ -780,7 +802,6 @@
                 if (docSnap.exists()) {
                     await updateDoc(docRef, { steps: steps });
                 } else {
-                    // if guide doc doesn't exist yet, setDoc
                     await setDoc(docRef, { title: currentGuideType === 'report' ? 'Paano Mag-report ng Scam' : 'Paano Mag-block ng Numero', footerNote: '', steps: steps });
                 }
 
@@ -793,6 +814,7 @@
 
         // Recent Checks & Today count
         async function loadChecks() {
+            if (!db) return;
             const tbody = document.getElementById('checks-tbody');
             tbody.textContent = '';
             try {
@@ -811,7 +833,7 @@
 
                     let timeStr = '';
                     if (data.checkedAt && data.checkedAt.toDate) {
-                        const date = data.checkedAt.toDate();
+                        const date = data.checkedAt.toJSON ? data.checkedAt.toDate() : new Date();
                         timeStr = date.toLocaleString();
                         if (date.toDateString() === now.toDateString()) {
                             todayCount++;
@@ -820,7 +842,7 @@
                     td3.textContent = timeStr;
 
                     tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
-                    tbody.appendChild(tr);
+                    tbody.previousElementSibling ? tbody.appendChild(tr) : tbody.appendChild(tr);
                 });
                 document.getElementById('stat-today').textContent = todayCount;
             } catch (err) {
