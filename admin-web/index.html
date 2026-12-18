@@ -1,160 +1,260 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fil">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Gabay Admin Dashboard</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
     <header>
-        <div class="flex">
-            <h1 style="margin:0;">Gabay Admin</h1>
-        </div>
-        <div id="auth-header" class="hidden">
-            <span id="user-email" style="margin-right: 16px; font-weight: bold;"></span>
-            <button class="outline" id="logout-btn">Mag-logout</button>
-        </div>
+      <div class="flex">
+        <h1 style="margin: 0">Gabay Admin</h1>
+      </div>
+      <div id="auth-header" class="hidden">
+        <span
+          id="user-email"
+          style="margin-right: 16px; font-weight: bold"></span>
+        <button class="outline" id="logout-btn">Mag-logout</button>
+      </div>
     </header>
 
     <div class="container">
-        <!-- LOGIN VIEW -->
-        <div id="login-view" class="card" style="max-width: 480px; margin: 40px auto;">
-            <h2>Admin Login</h2>
-            <form id="login-form">
-                <label for="login-email">Email</label>
-                <input type="email" id="login-email" required placeholder="admin@gabay.ph">
-                <label for="login-password">Password</label>
-                <input type="password" id="login-password" required placeholder="••••••••">
-                <button type="submit" style="width: 100%;">Mag-login</button>
+      <!-- LOGIN VIEW -->
+      <div
+        id="login-view"
+        class="card"
+        style="max-width: 480px; margin: 40px auto">
+        <h2>Admin Login</h2>
+        <form id="login-form">
+          <label for="login-email">Email</label>
+          <input
+            type="email"
+            id="login-email"
+            required
+            placeholder="admin@gabay.ph" />
+          <label for="login-password">Password</label>
+          <input
+            type="password"
+            id="login-password"
+            required
+            placeholder="••••••••" />
+          <button type="submit" style="width: 100%">Mag-login</button>
+        </form>
+        <p
+          id="login-error"
+          style="color: var(--gabay-pink); margin-top: 12px"></p>
+      </div>
+
+      <!-- DASHBOARD VIEW -->
+      <div id="dashboard-view" class="hidden">
+        <div class="card">
+          <h2>Dashboard</h2>
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-card">
+              <div>Check Ngayon (Today)</div>
+              <div class="stat-value" id="stat-today">0</div>
+            </div>
+            <div class="stat-card">
+              <div>Kabuuang Scam Numbers</div>
+              <div class="stat-value" id="stat-scams">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABS / SECTIONS -->
+        <div class="card">
+          <div
+            class="flex"
+            style="margin-bottom: 20px; flex-wrap: wrap; gap: 8px">
+            <button class="outline tab-btn active" data-target="tab-numbers">
+              Scam Numbers
+            </button>
+            <button class="outline tab-btn" data-target="tab-patterns">
+              Patterns
+            </button>
+            <button class="outline tab-btn" data-target="tab-contacts">
+              Official Contacts
+            </button>
+            <button class="outline tab-btn" data-target="tab-guides">
+              Mga Hakbang
+            </button>
+            <button class="outline tab-btn" data-target="tab-checks">
+              Recent Checks
+            </button>
+          </div>
+
+          <!-- TAB 1: SCAM NUMBERS -->
+          <div id="tab-numbers" class="tab-content">
+            <h3>Magdagdag ng Scam Number</h3>
+            <form id="number-form">
+              <input
+                type="text"
+                id="num-phone"
+                placeholder="Numero (09XXXXXXXXX o +639XXXXXXXXX)"
+                required />
+              <input
+                type="text"
+                id="num-note"
+                placeholder="Nota / Deskripsyon" />
+              <button type="submit">Magdagdag ng Numero</button>
             </form>
-            <p id="login-error" style="color: var(--gabay-pink); margin-top: 12px;"></p>
-        </div>
+            <h3>Mga Scam Number</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Numero</th>
+                  <th>Nota</th>
+                  <th>Status</th>
+                  <th>Aksyon</th>
+                </tr>
+              </thead>
+              <tbody id="numbers-tbody"></tbody>
+            </table>
+          </div>
 
-        <!-- DASHBOARD VIEW -->
-        <div id="dashboard-view" class="hidden">
-            <div class="card">
-                <h2>Dashboard</h2>
-                <div class="stats-grid" id="stats-grid">
-                    <div class="stat-card">
-                        <div>Check Ngayon (Today)</div>
-                        <div class="stat-value" id="stat-today">0</div>
-                    </div>
-                    <div class="stat-card">
-                        <div>Kabuuang Scam Numbers</div>
-                        <div class="stat-value" id="stat-scams">0</div>
-                    </div>
-                </div>
+          <!-- TAB 2: PATTERNS -->
+          <div id="tab-patterns" class="tab-content hidden">
+            <h3>Magdagdag ng Scam Pattern</h3>
+            <form id="pattern-form">
+              <input
+                type="text"
+                id="pat-code"
+                placeholder="Scam Type Code (e.g. S1)"
+                required />
+              <input
+                type="text"
+                id="pat-type"
+                placeholder="Pattern Type (keyword / domain)"
+                required />
+              <input
+                type="text"
+                id="pat-text"
+                placeholder="Pattern Text"
+                required />
+              <input
+                type="number"
+                id="pat-severity"
+                placeholder="Severity (1-3)"
+                value="3"
+                required />
+              <textarea
+                id="pat-reason"
+                placeholder="Dahilan sa Filipino"
+                required></textarea>
+              <button type="submit">Magdagdag ng Pattern</button>
+            </form>
+            <h3>Mga Pattern</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Uri</th>
+                  <th>Teksto</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th>Aksyon</th>
+                </tr>
+              </thead>
+              <tbody id="patterns-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- TAB 3: OFFICIAL CONTACTS -->
+          <div id="tab-contacts" class="tab-content hidden">
+            <h3>Magdagdag ng Opisyal na Contact</h3>
+            <form id="contact-form">
+              <input
+                type="text"
+                id="con-name"
+                placeholder="Pangalan (e.g. GCash)"
+                required />
+              <select id="con-category">
+                <option value="Bank">Bank</option>
+                <option value="EWallet">EWallet</option>
+                <option value="Agency">Agency</option>
+              </select>
+              <input
+                type="text"
+                id="con-phone"
+                placeholder="Numero (e.g. 2882)"
+                required />
+              <input type="text" id="con-url" placeholder="Source URL" />
+              <button type="submit">Magdagdag ng Contact</button>
+            </form>
+            <h3>Mga Opisyal na Contact</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Pangalan</th>
+                  <th>Kategorya</th>
+                  <th>Numero</th>
+                  <th>Status</th>
+                  <th>Aksyon</th>
+                </tr>
+              </thead>
+              <tbody id="contacts-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- TAB 4: MGA HAKBANG (GUIDES) -->
+          <div id="tab-guides" class="tab-content hidden">
+            <div class="flex" style="margin-bottom: 16px">
+              <button class="yellow guide-type-btn active" data-type="report">
+                Report Guide
+              </button>
+              <button class="outline guide-type-btn" data-type="block">
+                Block Guide
+              </button>
             </div>
 
-            <!-- TABS / SECTIONS -->
-            <div class="card">
-                <div class="flex" style="margin-bottom: 20px; flex-wrap: wrap; gap: 8px;">
-                    <button class="outline tab-btn active" data-target="tab-numbers">Scam Numbers</button>
-                    <button class="outline tab-btn" data-target="tab-patterns">Patterns</button>
-                    <button class="outline tab-btn" data-target="tab-contacts">Official Contacts</button>
-                    <button class="outline tab-btn" data-target="tab-guides">Mga Hakbang</button>
-                    <button class="outline tab-btn" data-target="tab-checks">Recent Checks</button>
-                </div>
-
-                <!-- TAB 1: SCAM NUMBERS -->
-                <div id="tab-numbers" class="tab-content">
-                    <h3>Magdagdag ng Scam Number</h3>
-                    <form id="number-form">
-                        <input type="text" id="num-phone" placeholder="Numero (09XXXXXXXXX o +639XXXXXXXXX)" required>
-                        <input type="text" id="num-note" placeholder="Nota / Deskripsyon">
-                        <button type="submit">Magdagdag ng Numero</button>
-                    </form>
-                    <h3>Mga Scam Number</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Numero</th><th>Nota</th><th>Status</th><th>Aksyon</th></tr>
-                        </thead>
-                        <tbody id="numbers-tbody"></tbody>
-                    </table>
-                </div>
-
-                <!-- TAB 2: PATTERNS -->
-                <div id="tab-patterns" class="tab-content hidden">
-                    <h3>Magdagdag ng Scam Pattern</h3>
-                    <form id="pattern-form">
-                        <input type="text" id="pat-code" placeholder="Scam Type Code (e.g. S1)" required>
-                        <input type="text" id="pat-type" placeholder="Pattern Type (keyword / domain)" required>
-                        <input type="text" id="pat-text" placeholder="Pattern Text" required>
-                        <input type="number" id="pat-severity" placeholder="Severity (1-3)" value="3" required>
-                        <textarea id="pat-reason" placeholder="Dahilan sa Filipino" required></textarea>
-                        <button type="submit">Magdagdag ng Pattern</button>
-                    </form>
-                    <h3>Mga Pattern</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Code</th><th>Uri</th><th>Teksto</th><th>Severity</th><th>Status</th><th>Aksyon</th></tr>
-                        </thead>
-                        <tbody id="patterns-tbody"></tbody>
-                    </table>
-                </div>
-
-                <!-- TAB 3: OFFICIAL CONTACTS -->
-                <div id="tab-contacts" class="tab-content hidden">
-                    <h3>Magdagdag ng Opisyal na Contact</h3>
-                    <form id="contact-form">
-                        <input type="text" id="con-name" placeholder="Pangalan (e.g. GCash)" required>
-                        <select id="con-category">
-                            <option value="Bank">Bank</option>
-                            <option value="EWallet">EWallet</option>
-                            <option value="Agency">Agency</option>
-                        </select>
-                        <input type="text" id="con-phone" placeholder="Numero (e.g. 2882)" required>
-                        <input type="text" id="con-url" placeholder="Source URL">
-                        <button type="submit">Magdagdag ng Contact</button>
-                    </form>
-                    <h3>Mga Opisyal na Contact</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Pangalan</th><th>Kategorya</th><th>Numero</th><th>Status</th><th>Aksyon</th></tr>
-                        </thead>
-                        <tbody id="contacts-tbody"></tbody>
-                    </table>
-                </div>
-
-                <!-- TAB 4: MGA HAKBANG (GUIDES) -->
-                <div id="tab-guides" class="tab-content hidden">
-                    <div class="flex" style="margin-bottom: 16px;">
-                        <button class="yellow guide-type-btn active" data-type="report">Report Guide</button>
-                        <button class="outline guide-type-btn" data-type="block">Block Guide</button>
-                    </div>
-
-                    <div class="card" style="background-color: var(--gabay-bg);">
-                        <h3>Footer Note</h3>
-                        <input type="text" id="guide-footer-input" placeholder="Footer note text...">
-                        <button class="yellow" id="save-footer-btn">I-save ang Footer Note</button>
-                    </div>
-
-                    <h3>Magdagdag ng Hakbang</h3>
-                    <form id="step-form">
-                        <textarea id="step-instruction" placeholder="Tagubilin (max 300 characters)" maxlength="300" required></textarea>
-                        <input type="url" id="step-url" placeholder="Source URL (opsyonal, dapat nagsisimula sa https://)">
-                        <button type="submit">Magdagdag ng Hakbang</button>
-                    </form>
-
-                    <h3>Mga Hakbang sa Gabay</h3>
-                    <div id="guides-container"></div>
-                </div>
-
-                <!-- TAB 5: RECENT CHECKS -->
-                <div id="tab-checks" class="tab-content hidden">
-                    <h3>Mga Huling Check (Type, Result, Time)</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Uri</th><th>Resulta</th><th>Oras</th></tr>
-                        </thead>
-                        <tbody id="checks-tbody"></tbody>
-                    </table>
-                </div>
+            <div class="card" style="background-color: var(--gabay-bg)">
+              <h3>Footer Note</h3>
+              <input
+                type="text"
+                id="guide-footer-input"
+                placeholder="Footer note text..." />
+              <button class="yellow" id="save-footer-btn">
+                I-save ang Footer Note
+              </button>
             </div>
+
+            <h3>Magdagdag ng Hakbang</h3>
+            <form id="step-form">
+              <textarea
+                id="step-instruction"
+                placeholder="Tagubilin (max 300 characters)"
+                maxlength="300"
+                required></textarea>
+              <input
+                type="url"
+                id="step-url"
+                placeholder="Source URL (opsyonal, dapat nagsisimula sa https://)" />
+              <button type="submit">Magdagdag ng Hakbang</button>
+            </form>
+
+            <h3>Mga Hakbang sa Gabay</h3>
+            <div id="guides-container"></div>
+          </div>
+
+          <!-- TAB 5: RECENT CHECKS -->
+          <div id="tab-checks" class="tab-content hidden">
+            <h3>Mga Huling Check (Type, Result, Time)</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Uri</th>
+                  <th>Resulta</th>
+                  <th>Oras</th>
+                </tr>
+              </thead>
+              <tbody id="checks-tbody"></tbody>
+            </table>
+          </div>
         </div>
+      </div>
     </div>
 
     <script type="module" src="admin.js"></script>
-</body>
+  </body>
 </html>
